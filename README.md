@@ -7,3 +7,5 @@ Internet speed test and gaming latency analyzer.
 Production is deployed automatically by Netlify from the `main` branch.
 
 This commit verifies the Git-to-Netlify deployment connection.
+
+
