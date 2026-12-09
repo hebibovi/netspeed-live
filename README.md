@@ -1,4 +1,9 @@
 # NetSpeed
 
-Git integration test - December 2026
-Deploy test 2
+Internet speed test and gaming latency analyzer.
+
+## Deployment
+
+Production is deployed automatically by Netlify from the `main` branch.
+
+This commit verifies the Git-to-Netlify deployment connection.
