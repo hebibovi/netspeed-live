@@ -90,3 +90,52 @@ html[data-theme="light"] .dialnum{color:#17263a}
 html[data-theme="light"] .select-input{background-repeat:no-repeat;background-size:11px 8px;background-position:right 12px center}
 
 @media(max-width:560px){.top .pill{display:none}.top{gap:10px}.brand{font-size:20px;gap:8px}}
+
+/* ===== UX pass: results first, clean empty states, readable text ===== */
+/* 1. Tighter hero so the test and its results fit above the fold */
+.hero{padding:30px 0 22px}
+.hero h1{font-size:clamp(28px,4.2vw,40px);margin:6px 0 6px;text-wrap:balance}
+.testarea{padding:14px 4% 22px}
+.start{padding:17px 28px;font-size:17px;border-radius:14px}
+.action p.action-tip{margin:14px 0 0 !important}
+html[data-theme="light"] .action p.action-tip{margin:14px 0 0 !important}
+
+/* Verdict after a test */
+.verdict{margin:18px 0 0 !important;padding:12px 14px;border-radius:12px;font-size:14px !important;line-height:1.45;font-weight:600;max-width:420px;border:1px solid transparent}
+.verdict.good{color:#7ff0c9 !important;background:#46e0b114;border-color:#46e0b13d}
+.verdict.mid{color:#ffcf96 !important;background:#ffbd7514;border-color:#ffbd753d}
+.verdict.bad{color:#ffadc8 !important;background:#ff8eb314;border-color:#ff8eb33d}
+html[data-theme="light"] .verdict.good{color:#05684f !important;background:#e6f7f1;border-color:#b6e6d6}
+html[data-theme="light"] .verdict.mid{color:#8a4f0c !important;background:#fdf1e2;border-color:#f1d3ad}
+html[data-theme="light"] .verdict.bad{color:#a3264f !important;background:#fde8ef;border-color:#f3bfd0}
+
+/* 2. Clean empty / unfinished states */
+.metric:has(#loss){display:none}
+@media(min-width:761px){.metrics{grid-template-columns:repeat(4,1fr)}}
+.mval:not(.has-value){color:#4f6380}
+html[data-theme="light"] .mval:not(.has-value){color:#a7b5c6}
+.test-progress{opacity:0;transition:opacity .25s ease}
+.testarea:has(.dial.is-running) .test-progress{opacity:1}
+
+/* 3. Readability: nothing below 12px, stronger muted text, bigger targets */
+.mname{font-size:12px}
+.mfoot,.game-card .genre,.game-card .server-meta,.game-card .ping-status,.field label,.calc-result small,.size-preset span{font-size:12px}
+.fineprint{font-size:12px;line-height:1.55;color:#8597ae}
+.note{font-size:12px;line-height:1.55;color:#8597ae}
+.footer{font-size:12px;color:#8597ae}
+.historyitem{font-size:12px}
+.diallabel{font-size:11px}
+.dialreadout .dialunit{font-size:12px}
+.pill{font-size:11px}
+html[data-theme="light"] .fineprint,html[data-theme="light"] .note,html[data-theme="light"] .footer{color:#5d7189}
+.clear{padding:8px 10px;margin:-8px -10px -8px 0;border-radius:8px;font-size:12px}
+.clear:hover{color:var(--green)}
+.theme-toggle,.lang-select{min-height:40px}
+
+/* Clamped footnotes */
+.fineprint.is-clamped:not(.is-open){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.more-toggle{background:none;border:0;padding:6px 0;margin-top:2px;color:var(--green);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.more-toggle:hover{text-decoration:underline}
+
+@media(max-width:760px){.hero{padding:24px 0 18px}.verdict{margin-left:auto !important;margin-right:auto !important}}
+html[data-theme="light"] .gauge-needle{stroke:#1d3349}

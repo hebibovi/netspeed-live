@@ -88,6 +88,32 @@
     const small = document.createElement('small');
     small.textContent = units[id] || '';
     $(id).appendChild(small);
+    $(id).classList.toggle('has-value', Number.isFinite(value));
+  }
+
+  // Plain-language verdict shown after a test, so users know whether the numbers are good.
+  function showVerdict(down, ping) {
+    const el = $('verdict');
+    if (!el) return;
+    if (down === null) { el.hidden = true; return; }
+    const p = ping === null ? 0 : ping;
+    let tone, text;
+    if (down >= 100 && p <= 40) {
+      tone = 'good'; text = 'Əla bağlantı — 4K video, onlayn oyunlar və böyük yükləmələr üçün tam uyğundur.';
+    } else if (down >= 25 && p <= 70) {
+      tone = 'good'; text = 'Yaxşı bağlantı — HD video, video zənglər və onlayn oyunlar üçün kifayətdir.';
+    } else if (down >= 10) {
+      tone = 'mid'; text = 'Orta bağlantı — gündəlik istifadə üçün yetərlidir, oyunlarda gecikmə hiss oluna bilər.';
+    } else {
+      tone = 'bad'; text = 'Zəif bağlantı — video və onlayn oyunlarda problemlər ola bilər.';
+    }
+    el.className = 'verdict ' + tone;
+    el.textContent = text;
+    el.hidden = false;
+  }
+  function hideVerdict() {
+    const el = $('verdict');
+    if (el) el.hidden = true;
   }
 
   function setStatus(phase, headline, description) {
@@ -214,6 +240,7 @@
     }, 65000);
     $('error').textContent = '';
     setProgress(5);
+    hideVerdict();
     resetMetrics();
     renderGaming();
     syncMeasuredSpeed();
@@ -331,6 +358,7 @@
           else if (up !== null) setDial('GÖNDƏRMƏ', up, 'Mbps');
           else setDial('PING', ping, 'ms', 300);
           setStatus('Test tamamlandı', 'Ölçmə bitdi', 'Nəticələr bu brauzerdə tarixçəyə əlavə edildi.');
+          showVerdict(down, ping);
         }
         document.querySelector('.dial').classList.remove('is-running');
         $('start').disabled = false;
@@ -534,5 +562,30 @@
   syncMeasuredSpeed();
   calculateDownloadTime();
   renderGaming();
+
+  // Long footnotes are clamped to two lines with a toggle, so they don't crowd the page.
+  document.querySelectorAll('.fineprint:not(#speedSource)').forEach(note => {
+    if ((note.textContent || '').trim().length < 140) return;
+    note.classList.add('is-clamped');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'more-toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.textContent = 'Ətraflı';
+    toggle.addEventListener('click', () => {
+      const open = note.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Gizlət' : 'Ətraflı';
+    });
+    note.after(toggle);
+    // Only offer the toggle when the text is actually cut off at this width/language.
+    const sync = () => {
+      if (note.classList.contains('is-open')) { toggle.hidden = false; return; }
+      toggle.hidden = note.scrollHeight <= note.clientHeight + 2;
+    };
+    sync();
+    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(note);
+    new MutationObserver(sync).observe(note, { childList: true, characterData: true, subtree: true });
+  });
 
 })();

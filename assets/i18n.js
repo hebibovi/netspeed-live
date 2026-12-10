@@ -179,6 +179,9 @@
   Object.assign(translations.ru, {"Testə başla": "Начать тест", "Testi yenidən başlat": "Повторить тест", "Test icra olunur…": "Тест выполняется…", "Yenidən cəhd et": "Попробовать снова", "DOWNLOAD": "ЗАГРУЗКА", "UPLOAD": "ОТДАЧА", "PING": "ПИНГ", "TEST FAILED": "ОШИБКА ТЕСТА", "Mbps": "Мбит/с"});
   Object.assign(translations.en, {"Testə başla": "Start test", "Testi yenidən başlat": "Restart test", "Test icra olunur…": "Test running…", "Yenidən cəhd et": "Try again"});
 
+  Object.assign(translations.ru, {"Ətraflı": "Подробнее", "Gizlət": "Скрыть", "Əla bağlantı — 4K video, onlayn oyunlar və böyük yükləmələr üçün tam uyğundur.": "Отличное соединение — подходит для 4K-видео, онлайн-игр и больших загрузок.", "Yaxşı bağlantı — HD video, video zənglər və onlayn oyunlar üçün kifayətdir.": "Хорошее соединение — достаточно для HD-видео, видеозвонков и онлайн-игр.", "Orta bağlantı — gündəlik istifadə üçün yetərlidir, oyunlarda gecikmə hiss oluna bilər.": "Среднее соединение — подходит для повседневного использования, в играх возможны задержки.", "Zəif bağlantı — video və onlayn oyunlarda problemlər ola bilər.": "Слабое соединение — возможны проблемы с видео и онлайн-играми."});
+  Object.assign(translations.en, {"Ətraflı": "More", "Gizlət": "Less", "Əla bağlantı — 4K video, onlayn oyunlar və böyük yükləmələr üçün tam uyğundur.": "Excellent connection — great for 4K video, online gaming and large downloads.", "Yaxşı bağlantı — HD video, video zənglər və onlayn oyunlar üçün kifayətdir.": "Good connection — enough for HD video, video calls and online gaming.", "Orta bağlantı — gündəlik istifadə üçün yetərlidir, oyunlarda gecikmə hiss oluna bilər.": "Average connection — fine for everyday use, but you may notice lag in games.", "Zəif bağlantı — video və onlayn oyunlarda problemlər ola bilər.": "Weak connection — video and online games may have problems."});
+
   const textState = new WeakMap();
 
   function setTextIfChanged(el, value) {
