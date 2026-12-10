@@ -171,6 +171,10 @@
   Object.assign(translations.ru, {"Avtomatik mənbə: son Speed Test nəticəsi — ": "Автоматический источник: последний Speed Test — ", "Download sürəti son Speed Test nəticəsindən avtomatik götürüləcək.": "Скорость Download будет автоматически взята из последнего Speed Test.", "Download sürətini daxil et və hesabla.": "Сначала измерьте скорость Download.", "Düzgün oyun ölçüsü daxil et.": "Введите корректный размер игры.", "Hesablama mümkün olmadı.": "Не удалось выполнить расчёт.", " gün": " дн", " saat": " ч", " dəq": " мин", " san": " сек", "effektivlik": "эффективность"});
   Object.assign(translations.en, {"Avtomatik mənbə: son Speed Test nəticəsi — ": "Automatic source: latest Speed Test — ", "Download sürəti son Speed Test nəticəsindən avtomatik götürüləcək.": "Download speed will be filled from your latest Speed Test.", "Download sürətini daxil et və hesabla.": "Run a Speed Test to calculate the download time.", "Düzgün oyun ölçüsü daxil et.": "Enter a valid game size.", "Hesablama mümkün olmadı.": "Calculation failed.", " gün": " days", " saat": " hours", " dəq": " min", " san": " sec", "effektivlik": "efficiency"});
 
+
+  Object.assign(translations.ru, {"Testə başla": "Начать тест", "Testi yenidən başlat": "Повторить тест", "Test icra olunur…": "Тест выполняется…", "Yenidən cəhd et": "Попробовать снова", "DOWNLOAD": "ЗАГРУЗКА", "UPLOAD": "ОТДАЧА", "PING": "ПИНГ", "TEST FAILED": "ОШИБКА ТЕСТА", "Mbps": "Мбит/с"});
+  Object.assign(translations.en, {"Testə başla": "Start test", "Testi yenidən başlat": "Restart test", "Test icra olunur…": "Test running…", "Yenidən cəhd et": "Try again"});
+
   const textState = new WeakMap();
 
   function setTextIfChanged(el, value) {

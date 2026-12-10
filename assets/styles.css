@@ -62,3 +62,31 @@ html[data-theme="light"] .size-preset:hover,html[data-theme="light"] .size-prese
 @media(max-width:760px){.game-grid,.game-size-list{grid-template-columns:repeat(2,1fr)}.calc-layout{grid-template-columns:1fr}.calc-form{grid-template-columns:1fr 1fr}}
 @media(max-width:430px){.game-grid,.game-size-list{grid-template-columns:1fr 1fr}.calc-form{grid-template-columns:1fr}.feature-title{align-items:flex-start;flex-direction:column}}
 
+
+/* Select chevron (language + game selects) */
+.select-input{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238da0b9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:11px 8px;cursor:pointer}
+.select-input:hover,.select-input:focus-visible{border-color:var(--green);outline:none}
+.lang-select{min-width:78px;padding:9px 32px 9px 13px;border-radius:999px;font-weight:700;font-size:12px;letter-spacing:.6px;background-position:right 12px center}
+html[data-theme="light"] .select-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2360738a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.select-input option{background:#111d30;color:#eaf2fc}
+html[data-theme="light"] .select-input option{background:#fff;color:#263c52}
+
+/* Start button with icon */
+.start{display:inline-flex;align-items:center;gap:12px;transition:transform .15s ease,box-shadow .15s ease}
+.start:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 12px 34px #36d9ad45}
+.start-icon{width:18px;height:18px;flex:none;transition:transform .15s ease}
+.start:not(:disabled):hover .start-icon{transform:translateX(3px)}
+.start:disabled .start-icon{display:none}
+
+/* Live speedometer readout */
+.gauge-needle{transform:rotate(-140deg);transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+.dial.is-running .gauge-needle{animation:none}
+.diallabel{top:58px;font-weight:700;color:var(--green)}
+.diallabel:empty{display:none}
+.dialreadout{position:absolute;left:0;right:0;bottom:16px;z-index:3;text-align:center;line-height:1}
+.dialnum{font-size:36px;font-weight:800;letter-spacing:-1.5px;line-height:1;margin:0;font-variant-numeric:tabular-nums;color:#eef5ff}
+.dialreadout .dialunit{position:static;margin:6px 0 0;font-size:11px;letter-spacing:1.4px}
+html[data-theme="light"] .dialnum{color:#17263a}
+html[data-theme="light"] .select-input{background-repeat:no-repeat;background-size:11px 8px;background-position:right 12px center}
+
+@media(max-width:560px){.top .pill{display:none}.top{gap:10px}.brand{font-size:20px;gap:8px}}
