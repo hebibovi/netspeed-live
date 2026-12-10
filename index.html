@@ -192,6 +192,9 @@ html[data-theme="light"] .size-preset:hover,html[data-theme="light"] .size-prese
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const trackEvent = (name, params = {}) => {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params);
+  };
   const HISTORY_KEY = 'netspeed-history-v1';
   const THEME_KEY = 'netspeed-theme-v1';
   let engine = null;
@@ -314,6 +317,7 @@ html[data-theme="light"] .size-preset:hover,html[data-theme="light"] .size-prese
   $('start').addEventListener('click', async () => {
     if (running || (engine && engine.isRunning)) return;
 
+    trackEvent('speed_test_started', { method: 'manual' });
     running = true;
     finishHandled = false;
     if (testTimer) clearTimeout(testTimer);
@@ -435,6 +439,13 @@ html[data-theme="light"] .size-preset:hover,html[data-theme="light"] .size-prese
         running = false;
 
         if (hasCoreResult) {
+          trackEvent('speed_test_completed', {
+            download_mbps: down === null ? undefined : Math.round(down * 100) / 100,
+            upload_mbps: up === null ? undefined : Math.round(up * 100) / 100,
+            ping_ms: ping === null ? undefined : Math.round(ping * 10) / 10,
+            jitter_ms: jitter === null ? undefined : Math.round(jitter * 10) / 10
+          });
+          trackEvent('game_ping_checked', { measured_ping_ms: ping === null ? undefined : Math.round(ping * 10) / 10, games_compared: gameServerReferences.length });
           const items = readHistory();
           items.unshift({
             down: down === null ? '—' : down.toFixed(1),
@@ -588,7 +599,11 @@ html[data-theme="light"] .size-preset:hover,html[data-theme="light"] .size-prese
     });
   }
 
-  $('refreshGaming').addEventListener('click', renderGaming);
+  $('refreshGaming').addEventListener('click', () => {
+    renderGaming();
+    const ping = currentPing();
+    if (ping !== null) trackEvent('game_ping_checked', { measured_ping_ms: Math.round(ping * 10) / 10, games_compared: gameServerReferences.length, trigger: 'manual_refresh' });
+  });
   $('gameSelect').addEventListener('change', () => {
     if ($('gameSelect').value !== 'custom') {
       $('gameSize').value = $('gameSelect').value;
@@ -596,10 +611,12 @@ html[data-theme="light"] .size-preset:hover,html[data-theme="light"] .size-prese
       $('gameSize').focus();
     }
     calculateDownloadTime();
+    trackEvent('download_calculator_used', { input_method: 'preset', game_size_gb: Number($('gameSize').value) || undefined });
   });
   $('gameSize').addEventListener('input', () => {
     $('gameSelect').value = 'custom';
     calculateDownloadTime();
+    trackEvent('download_calculator_used', { input_method: 'custom_size', game_size_gb: Number($('gameSize').value) || undefined });
   });
 
   syncMeasuredSpeed();
