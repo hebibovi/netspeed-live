@@ -9,7 +9,9 @@
   let running = false;
 
   // Load the Speed Test library ahead of time so the test starts instantly on click.
-  const SPEEDTEST_URL = 'https://esm.sh/@cloudflare/speedtest@1.17.0';
+  // Self-hosted copy of @cloudflare/speedtest 1.17.0 (MIT, from npm) so the test
+  // does not depend on a third-party CDN being reachable.
+  const SPEEDTEST_URL = new URL('assets/vendor/speedtest-1.17.0.js', document.baseURI).href;
   let speedTestModulePromise = null;
   function loadSpeedTestModule() {
     if (!speedTestModulePromise) {
@@ -159,7 +161,11 @@
     },
     {
       url: 'https://ipinfo.io/json',
-      parse: d => ({ ip: d.ip, country: d.country, city: d.city, isp: (d.org || '').replace(/^AS\d+\s+/, '') })
+      parse: d => {
+        let country = d.country;
+        try { country = new Intl.DisplayNames(['en'], { type: 'region' }).of(d.country) || d.country; } catch {}
+        return { ip: d.ip, country, city: d.city, isp: (d.org || '').replace(/^AS\d+\s+/, '') };
+      }
     }
   ];
 
