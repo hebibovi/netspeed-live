@@ -7,6 +7,26 @@
   const THEME_KEY = 'netspeed-theme-v1';
   let engine = null;
   let running = false;
+  // Load the Speed Test library ahead of time so the test starts instantly on click.
+  const SPEEDTEST_URL = 'https://esm.sh/@cloudflare/speedtest@1.17.0';
+  let speedTestModulePromise = null;
+  function loadSpeedTestModule() {
+    if (!speedTestModulePromise) {
+      speedTestModulePromise = import(SPEEDTEST_URL).catch(error => {
+        speedTestModulePromise = null; // allow a retry on click
+        throw error;
+      });
+    }
+    return speedTestModulePromise;
+  }
+  function preloadSpeedTestModule() {
+    loadSpeedTestModule().catch(() => {});
+  }
+  if (document.readyState === 'complete') {
+    (window.requestIdleCallback || setTimeout)(preloadSpeedTestModule);
+  } else {
+    window.addEventListener('load', () => (window.requestIdleCallback || setTimeout)(preloadSpeedTestModule), { once: true });
+  }
   let testTimer = null;
   let finishHandled = false;
 
@@ -204,7 +224,7 @@
     setStatus('Serverə qoşuluruq…', 'Bağlantı yoxlanılır', 'Test bitənədək səhifəni açıq saxlayın.');
 
     try {
-      const module = await import('https://esm.sh/@cloudflare/speedtest@1.17.0');
+      const module = await loadSpeedTestModule();
       const SpeedTest = module.default;
       if (typeof SpeedTest !== 'function') {
         throw new Error('Speed Test kitabxanası düzgün yüklənmədi.');
