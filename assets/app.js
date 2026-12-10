@@ -7,6 +7,7 @@
   const THEME_KEY = 'netspeed-theme-v1';
   let engine = null;
   let running = false;
+
   // Load the Speed Test library ahead of time so the test starts instantly on click.
   const SPEEDTEST_URL = 'https://esm.sh/@cloudflare/speedtest@1.17.0';
   let speedTestModulePromise = null;
@@ -441,8 +442,6 @@
 
   // Nearest-server reference ping estimates for an Azerbaijan-based connection.
   // The values are fixed reference points for comparison, not live server measurements.
-  // User-requested examples: at 45 ms, VALORANT = +5 vs Istanbul (40 ms),
-  // and CS2 = -5 vs Vienna (50 ms).
   const gameServerReferences = [
     { id: 'CS2', server: 'Vienna', country: 'Austria', reference: 50 },
     { id: 'Valorant', server: 'Istanbul', country: 'Türkiye', reference: 40 },
@@ -452,20 +451,34 @@
     { id: 'Apex', server: 'Bahrain', country: 'Bahrain', reference: 55 }
   ];
 
-  function currentPing() {
-    const pingElement = $('ping');
-    const raw = pingElement?.childNodes?.[0]?.textContent?.trim();
+  // Typical access latency already included in the route references above.
+  const LOCAL_BASELINE_MS = 10;
+
+  function readMetric(id) {
+    const raw = $(id)?.childNodes?.[0]?.textContent?.trim();
     if (!raw || raw === '—') return null;
     const value = Number(raw);
     return Number.isFinite(value) && value >= 0 ? value : null;
   }
 
+  function currentPing() {
+    return readMetric('ping');
+  }
+
+  function gamePingQuality(ms) {
+    if (ms <= 40) return { label: 'Əla', tone: 'good' };
+    if (ms <= 70) return { label: 'Yaxşı', tone: 'good' };
+    if (ms <= 100) return { label: 'Orta', tone: 'mid' };
+    return { label: 'Zəif', tone: 'bad' };
+  }
+
   function renderGaming() {
     const measured = currentPing();
+    const jitter = readMetric('jitter') || 0;
     $('gamingPing').textContent = measured === null ? '— ms' : `${measured.toFixed(1)} ms`;
     $('gamingSummary').textContent = measured === null
       ? 'Əvvəlcə Speed Test et'
-      : 'Fərq = ölçülən ping − ən yaxın serverin istinad ping-i';
+      : 'Təxmini oyun ping-i = server marşrutu + bağlantı gecikməsi';
 
     document.querySelectorAll('.game-card[data-game]').forEach(card => {
       const ref = gameServerReferences.find(item => item.id === card.dataset.game);
@@ -487,12 +500,14 @@
         return;
       }
 
-      // Positive means measured ping is above the nearest-server reference.
-      // Negative means measured ping is below the nearest-server reference.
-      const delta = Math.round(measured - ref.reference);
-      result.textContent = `${delta > 0 ? '+' : ''}${delta} ms`;
-      status.textContent = `Ölçülən: ${measured.toFixed(1)} ms · istinad: ${ref.reference} ms`;
-      card.classList.add(delta > 5 ? 'bad' : delta < -5 ? 'good' : 'mid');
+      // Estimated in-game ping: the route reference from Azerbaijan plus whatever
+      // extra latency this connection adds on top of a typical good local link.
+      const extra = Math.round(Math.max(0, measured - LOCAL_BASELINE_MS) + jitter);
+      const estimate = ref.reference + extra;
+      const quality = gamePingQuality(estimate);
+      result.textContent = `≈ ${estimate} ms`;
+      status.textContent = `${quality.label} · marşrut ${ref.reference} ms + bağlantı ${extra} ms`;
+      card.classList.add(quality.tone);
     });
   }
 
