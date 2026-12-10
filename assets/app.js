@@ -76,7 +76,7 @@
     document.documentElement.dataset.theme = selected;
     const light = selected === 'light';
     $('themeIcon').textContent = light ? '☾' : '☀';
-    $('themeText').textContent = light ? 'Dark mode' : 'Light mode';
+    $('themeText').textContent = light ? 'Qaranlıq rejim' : 'İşıqlı rejim';
     $('themeToggle').setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f3f7fb' : '#080d18');
   }
@@ -206,7 +206,7 @@
       running = false;
       $('error').textContent = 'Ölçmə vaxt limiti keçdi. İnternet bağlantısını yoxlayıb yenidən cəhd edin.';
       setProgress(0);
-      setDial('TEST FAILED', null, 'Mbps');
+      setDial('TEST ALINMADI', null, 'Mbps');
       document.querySelector('.dial').classList.remove('is-running');
       setStatus('Ölçmə vaxtı bitdi', 'Test tamamlanmadı', 'Bağlantını yoxlayın və testi yenidən başladın.');
       $('start').disabled = false;
@@ -273,10 +273,10 @@
         const safe = fn => { try { const v = fn(); return typeof v === 'number' && Number.isFinite(v) ? v : null; } catch { return null; } };
         if (type === 'download') {
           const bps = safe(() => results.getDownloadBandwidth());
-          if (bps !== null) setDial('DOWNLOAD', bps / 1e6, 'Mbps');
+          if (bps !== null) setDial('YÜKLƏMƏ', bps / 1e6, 'Mbps');
         } else if (type === 'upload') {
           const bps = safe(() => results.getUploadBandwidth());
-          if (bps !== null) setDial('UPLOAD', bps / 1e6, 'Mbps');
+          if (bps !== null) setDial('GÖNDƏRMƏ', bps / 1e6, 'Mbps');
         } else if (type === 'latency') {
           const ms = safe(() => results.getUnloadedLatency());
           if (ms !== null) setDial('PING', ms, 'ms', 300);
@@ -324,11 +324,11 @@
         setProgress(hasCoreResult ? 100 : 0);
         if (!hasCoreResult) {
           $('error').textContent = 'Serverdən ölçmə nəticəsi alınmadı. Bir qədər sonra yenidən cəhd edin.';
-          setDial('TEST FAILED', null, 'Mbps');
+          setDial('TEST ALINMADI', null, 'Mbps');
           setStatus('Nəticə alınmadı', 'Ölçmə uğursuz oldu', 'Server cavab vermədi və ya ölçmə bloklandı.');
         } else {
-          if (down !== null) setDial('DOWNLOAD', down, 'Mbps');
-          else if (up !== null) setDial('UPLOAD', up, 'Mbps');
+          if (down !== null) setDial('YÜKLƏMƏ', down, 'Mbps');
+          else if (up !== null) setDial('GÖNDƏRMƏ', up, 'Mbps');
           else setDial('PING', ping, 'ms', 300);
           setStatus('Test tamamlandı', 'Ölçmə bitdi', 'Nəticələr bu brauzerdə tarixçəyə əlavə edildi.');
         }
@@ -366,7 +366,7 @@
       testTimer = null;
       $('error').textContent = 'Speed Test kitabxanası yüklənmədi və ya bağlantı bloklandı. İnterneti yoxlayın və səhifəni yeniləyin.';
       setProgress(0);
-      setDial('TEST FAILED', null, 'Mbps');
+      setDial('TEST ALINMADI', null, 'Mbps');
       document.querySelector('.dial').classList.remove('is-running');
       setStatus('Xəta baş verdi', 'Test başlatmaq mümkün olmadı', 'İnternet bağlantısını yoxlayıb yenidən cəhd edin.');
       $('start').disabled = false;

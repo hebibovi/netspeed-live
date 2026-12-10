@@ -14,23 +14,24 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="shortcut icon" href="/favicon.svg">
 <meta name="theme-color" content="#080d18">
-<title>NetSpeed – Internet Speed Test &amp; Gaming Ping Analyzer</title>
-<meta name="description" content="Test your internet speed, ping and jitter. Compare gaming latency and estimate game download times with NetSpeed.">
+<title>NetSpeed – İnternet Sürət Testi və Oyun Ping Analizi</title>
+<meta name="description" content="İnternet sürətini, ping və jitter-i pulsuz ölç. Oyun serverlərinə təxmini ping-i gör və oyunun nə qədər vaxta yüklənəcəyini hesabla.">
 <link rel="canonical" href="https://netspeedapp.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="az_AZ">
 <meta property="og:site_name" content="NetSpeed">
 <meta property="og:url" content="https://netspeedapp.com/">
-<meta property="og:title" content="NetSpeed – Internet Speed Test &amp; Gaming Ping Analyzer">
-<meta property="og:description" content="Test your internet speed, ping and jitter. Compare gaming latency and estimate game download times with NetSpeed.">
+<meta property="og:title" content="NetSpeed – İnternet Sürət Testi və Oyun Ping Analizi">
+<meta property="og:description" content="İnternet sürətini, ping və jitter-i pulsuz ölç. Oyun serverlərinə təxmini ping-i gör və oyunun nə qədər vaxta yüklənəcəyini hesabla.">
 <meta property="og:image" content="https://netspeedapp.com/netspeed-social.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="NetSpeed speedometer logo beside the words Internet Speed Test &amp; Gaming Ping Analyzer">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NetSpeed – Internet Speed Test &amp; Gaming Ping Analyzer">
-<meta name="twitter:description" content="Test your internet speed, ping and jitter. Compare gaming latency and estimate game download times with NetSpeed.">
+<meta name="twitter:title" content="NetSpeed – İnternet Sürət Testi və Oyun Ping Analizi">
+<meta name="twitter:description" content="İnternet sürətini, ping və jitter-i pulsuz ölç. Oyun serverlərinə təxmini ping-i gör və oyunun nə qədər vaxta yüklənəcəyini hesabla.">
 <meta name="twitter:image" content="https://netspeedapp.com/netspeed-social.png">
 <meta name="twitter:image:alt" content="NetSpeed speedometer logo beside the words Internet Speed Test &amp; Gaming Ping Analyzer">
 <script type="application/ld+json">
@@ -39,7 +40,7 @@
   "@type": "WebApplication",
   "name": "NetSpeed",
   "url": "https://netspeedapp.com/",
-  "description": "Run a free internet speed test to check download and upload speeds, ping, and jitter. Compare gaming latency and estimate how long games take to download.",
+  "description": "Pulsuz internet sürət testi: download və upload sürətini, ping və jitter-i yoxla, oyun serverlərinə təxmini ping-i gör və oyunların yüklənmə vaxtını hesabla.",
   "image": "https://netspeedapp.com/netspeed-social.png",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
@@ -48,10 +49,10 @@
 }
 </script>
 <link rel="preconnect" href="https://esm.sh" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=202612101900">
+<link rel="stylesheet" href="assets/styles.css?v=202612101930">
 </head>
 <body><div class="wrap">
-<header class="top"><div class="brand"><div class="logo"><img src="assets/logo.png" width="42" height="42" alt="NetSpeed gaming speedometer and gamepad logo"></div><div>Net<span class="accent">Speed</span></div></div><div style="display:flex;align-items:center;gap:10px"><select id="languageSelect" class="select-input lang-select" aria-label="Language"><option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option></select><div class="pill">● &nbsp; CONNECTION TEST &nbsp; / &nbsp; BETA</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch theme"><span class="theme-icon" id="themeIcon">☀</span><span class="theme-text" id="themeText">Light mode</span></button></div></header>
+<header class="top"><div class="brand"><div class="logo"><img src="assets/logo.png" width="42" height="42" alt="NetSpeed gaming speedometer and gamepad logo"></div><div>Net<span class="accent">Speed</span></div></div><div style="display:flex;align-items:center;gap:10px"><select id="languageSelect" class="select-input lang-select" aria-label="Language"><option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option></select><div class="pill">● &nbsp; BAĞLANTI TESTİ &nbsp; / &nbsp; BETA</div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch theme"><span class="theme-icon" id="themeIcon">☀</span><span class="theme-text" id="themeText">İşıqlı rejim</span></button></div></header>
 <section class="hero"><h1>İnternetin sürətini <span>kəşf et.</span></h1><p>Bağlantının real performansını bir neçə saniyəyə ölç.</p></section>
 <section class="panel"><div class="panelhead"><div><h2>Bağlantı testi</h2></div></div>
 <div class="testarea"><div class="dial"><div class="dialinner">
@@ -62,7 +63,7 @@
 </svg>
 <div class="dialreadout" aria-live="polite"><div class="dialnum" id="dialNum">0</div><div class="dialunit" id="dialUnit">Mbps</div></div>
 </div></div><div class="action"><div hidden><span id="phase"></span><span id="headline"></span><span id="description"></span></div><button class="start" id="start"><span class="start-label" id="startLabel">Testə başla</span><svg class="start-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="action-tip">Daha dəqiq nəticə üçün VPN-i söndür və digər yükləmələri dayandır.</p><div class="hint"></div><div class="test-progress" role="group" aria-label="Test progress"><div class="test-progress-fill" id="testProgressFill"></div></div></div></div>
-<div class="metrics"><div class="metric"><div class="mname">↓ DOWNLOAD</div><div class="mval green" id="download">—<small>Mbps</small></div><div class="mfoot">Məlumat qəbul etmə sürəti</div></div><div class="metric"><div class="mname">↑ UPLOAD</div><div class="mval blue" id="upload">—<small>Mbps</small></div><div class="mfoot">Məlumat göndərmə sürəti</div></div><div class="metric"><div class="mname">◉ PING</div><div class="mval purple" id="ping">—<small>ms</small></div><div class="mfoot">Gecikmə müddəti</div></div><div class="metric"><div class="mname">⌁ JITTER</div><div class="mval orange" id="jitter">—<small>ms</small></div><div class="mfoot">Gecikmə dəyişkənliyi</div></div><div class="metric"><div class="mname">◇ PACKET LOSS</div><div class="mval pink" id="loss">—<small>%</small></div><div class="mfoot">TURN server tələb edir</div></div></div><div class="error" id="error"></div></section>
+<div class="metrics"><div class="metric"><div class="mname">↓ YÜKLƏMƏ</div><div class="mval green" id="download">—<small>Mbps</small></div><div class="mfoot">Məlumat qəbul etmə sürəti</div></div><div class="metric"><div class="mname">↑ GÖNDƏRMƏ</div><div class="mval blue" id="upload">—<small>Mbps</small></div><div class="mfoot">Məlumat göndərmə sürəti</div></div><div class="metric"><div class="mname">◉ PING</div><div class="mval purple" id="ping">—<small>ms</small></div><div class="mfoot">Gecikmə müddəti</div></div><div class="metric"><div class="mname">⌁ JITTER</div><div class="mval orange" id="jitter">—<small>ms</small></div><div class="mfoot">Gecikmə dəyişkənliyi</div></div><div class="metric"><div class="mname">◇ PAKET İTKİSİ</div><div class="mval pink" id="loss">—<small>%</small></div><div class="mfoot">TURN server tələb edir</div></div></div><div class="error" id="error"></div></section>
 
 <section class="feature-section">
   <div class="feature-title">
@@ -121,10 +122,10 @@
   </div>
 </section>
 
-<section class="lower"><div class="card"><h3>◎ &nbsp; Şəbəkə məlumatları</h3><div class="row"><span>Public IP</span><strong id="ip">Yoxlanılır…</strong></div><div class="row"><span>Ölkə / Şəhər</span><strong id="place">—</strong></div><div class="row"><span>Provayder</span><strong id="isp">—</strong></div></div><div class="card"><h3>◷ &nbsp; Son ölçmələr <button class="clear" id="clear">Təmizlə</button></h3><div id="history"><div class="note">Hələ ölçmə aparılmayıb.</div></div></div></section>
+<section class="lower"><div class="card"><h3>◎ &nbsp; Şəbəkə məlumatları</h3><div class="row"><span>IP ünvanı</span><strong id="ip">Yoxlanılır…</strong></div><div class="row"><span>Ölkə / Şəhər</span><strong id="place">—</strong></div><div class="row"><span>Provayder</span><strong id="isp">—</strong></div></div><div class="card"><h3>◷ &nbsp; Son ölçmələr <button class="clear" id="clear">Təmizlə</button></h3><div id="history"><div class="note">Hələ ölçmə aparılmayıb.</div></div></div></section>
 <p class="note">Qeyd: Test nəticələri cihaz, Wi-Fi siqnalı, provayder və server məsafəsindən asılıdır. Ölçmə Cloudflare infrastrukturu üzərindən aparılır. Cloudflare ölçmə nəticələrini ümumiləşdirilmiş bağlantı keyfiyyəti statistikası üçün toplaya bilər. IP məlumatları ipwho.is / ipinfo.io xidmətindən alınır.</p>
-<footer class="footer"><span>NetSpeed · Measure your connection.</span><span>© 2026 NetSpeed</span></footer></div>
-<script src="assets/app.js?v=202612101900"></script>
-<script src="assets/i18n.js?v=202612101900"></script>
+<footer class="footer"><span>NetSpeed · Bağlantını ölç.</span><span>© 2026 NetSpeed</span></footer></div>
+<script src="assets/app.js?v=202612101930"></script>
+<script src="assets/i18n.js?v=202612101930"></script>
 
 </body></html>
