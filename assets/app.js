@@ -102,21 +102,45 @@
 
   renderHistory();
 
-  const ipLookupController = new AbortController();
-  const ipLookupTimer = setTimeout(() => ipLookupController.abort(), 8000);
-  fetch('https://ipapi.co/json/', { signal: ipLookupController.signal })
-    .then(response => {
-      if (!response.ok) throw new Error('IP lookup failed');
-      return response.json();
-    })
-    .then(data => {
-      clearTimeout(ipLookupTimer);
-      $('ip').textContent = data.ip || '—';
-      $('place').textContent = [data.country_name, data.city].filter(Boolean).join(' / ') || '—';
-      $('isp').textContent = data.org || '—';
+  const ipProviders = [
+    {
+      url: 'https://ipwho.is/',
+      parse: d => {
+        if (d.success === false) throw new Error('ipwho.is failed');
+        return { ip: d.ip, country: d.country, city: d.city, isp: d.connection?.isp || d.connection?.org };
+      }
+    },
+    {
+      url: 'https://ipinfo.io/json',
+      parse: d => ({ ip: d.ip, country: d.country, city: d.city, isp: (d.org || '').replace(/^AS\d+\s+/, '') })
+    }
+  ];
+
+  const fetchWithTimeout = (url, ms) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+  };
+
+  const lookupIp = async () => {
+    for (const provider of ipProviders) {
+      try {
+        const response = await fetchWithTimeout(provider.url, 6000);
+        if (!response.ok) throw new Error('IP lookup failed');
+        const info = provider.parse(await response.json());
+        if (info.ip) return info;
+      } catch {}
+    }
+    throw new Error('All IP lookups failed');
+  };
+
+  lookupIp()
+    .then(info => {
+      $('ip').textContent = info.ip || '—';
+      $('place').textContent = [info.country, info.city].filter(Boolean).join(' / ') || '—';
+      $('isp').textContent = info.isp || '—';
     })
     .catch(() => {
-      clearTimeout(ipLookupTimer);
       $('ip').textContent = 'Əlçatan deyil';
       $('place').textContent = '—';
       $('isp').textContent = 'Məlumat yoxdur';
