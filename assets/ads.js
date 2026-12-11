@@ -2,7 +2,8 @@
 // empty nothing is loaded and every ad slot stays hidden.
 // Open the page with ?adpreview to see where the slots sit (grey boxes, no real ads).
 (() => {
-  const ADS_CLIENT = ''; // e.g. 'ca-pub-1234567890123456'
+  // Stays empty until the ad unit ids below exist, so no ad script loads before then.
+  const ADS_CLIENT = ''; // 'ca-pub-6411414150465660'
   const ADS_SLOTS = { left: '', right: '', inline: '' }; // ad unit ids from AdSense
 
   const preview = new URLSearchParams(location.search).has('adpreview');
