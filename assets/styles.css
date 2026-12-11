@@ -66,12 +66,12 @@ ul.list .no em{color:var(--pink)}
 .calc{margin-top:56px}
 .calc-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;background:var(--calc);border-radius:20px;padding:22px 24px;margin-top:14px}
 .fields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
-.fields label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
-.fields select,.fields input{width:100%;font:inherit;font-size:17px;font-weight:700;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:50px}
+.fld{position:relative}.fields label{position:absolute;left:15px;top:9px;z-index:1;font-size:12px;font-weight:600;line-height:1;color:var(--muted);pointer-events:none}
+.fields select,.fields input{width:100%;font:inherit;font-size:17px;font-weight:700;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:20px 14px 0;height:60px}
 .fields select{-webkit-appearance:none;appearance:none;padding-right:42px;cursor:pointer;background:var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238da0b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center/12px 8px}
 .fields select option{background:var(--panel);color:var(--text)}
 .fields select:hover,.fields input:hover{border-color:var(--green)}
-.gb{position:relative}.gb input{padding-right:44px}.gb span{position:absolute;right:14px;bottom:14px;color:var(--muted);font-weight:600;pointer-events:none}
+.gb{position:relative}.gb input{padding-right:44px}.gb span{position:absolute;right:14px;bottom:13px;color:var(--muted);font-weight:600;pointer-events:none}
 .fields input::-webkit-inner-spin-button{display:none}.fields input{-moz-appearance:textfield}
 .ans{text-align:right;min-width:220px}
 .ans b{display:block;font-size:44px;font-weight:800;line-height:1.1;color:var(--ink);letter-spacing:-.02em}
