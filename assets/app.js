@@ -190,10 +190,12 @@
     });
   };
 
-  // Speed test
+  // Speed test. Other scripts (ads.js) wait for this signal so they do not use bandwidth mid-test.
+  const signal = on => { window.NS_TEST_RUNNING = on; window.dispatchEvent(new CustomEvent('netspeed:test', { detail: { running: on } })); };
   $('go').addEventListener('click', async () => {
     if (running) return;
     running = true; phase = 'latency';
+    signal(true);
     const go = $('go');
     go.disabled = true; go.classList.remove('ghost');
     $('say').textContent = '';
@@ -204,7 +206,7 @@
 
     let Lib;
     try { Lib = (await loadLib()).default; if (typeof Lib !== 'function') throw new Error('bad module'); }
-    catch { running = false; phase = null; go.disabled = false; last = { failed: 'lib_fail' }; setSteps('idle'); renderResult(); return; }
+    catch { running = false; phase = null; signal(false); go.disabled = false; last = { failed: 'lib_fail' }; setSteps('idle'); renderResult(); return; }
 
     const engine = new Lib({
       autoStart: false,
@@ -253,7 +255,7 @@
     function finish(r) {
       if (done) return;
       done = true; clearInterval(poll); clearTimeout(guard);
-      running = false; phase = null;
+      running = false; phase = null; signal(false);
       go.disabled = false; go.classList.add('ghost');
       const down = r ? num(() => r.getDownloadBandwidth()) : null;
       const up = r ? num(() => r.getUploadBandwidth()) : null;

@@ -42,6 +42,7 @@
       conn: 'İnternetə {isp} vasitəsilə qoşulmusan, yerin {place} kimi görünür.', conn_isp: 'naməlum provayder', conn_ip: 'IP ünvanın: {ip}',
       hist_h: 'Əvvəlki ölçmələrin', clear: 'Təmizlə', hist_note: 'Ölçmələr yalnız bu brauzerdə qalır.', hist_empty: 'Hələ ölçməmisən. İlk nəticə burada görünəcək.',
       today: 'bu gün', yesterday: 'dünən',
+      ad_label: 'Reklam', privacy: 'Məxfilik siyasəti',
       foot: 'Ölçmə Cloudflare şəbəkəsi üzərindən aparılır. Nəticə cihazdan, Wi-Fi siqnalından və provayderdən asılıdır. IP məlumatı ipwho.is və ipinfo.io xidmətlərindən alınır.'
     },
     ru: {
@@ -84,6 +85,7 @@
       conn: 'Вы подключены через {isp}, местоположение определяется как {place}.', conn_isp: 'неизвестного провайдера', conn_ip: 'Ваш IP: {ip}',
       hist_h: 'Ваши прошлые замеры', clear: 'Очистить', hist_note: 'Замеры хранятся только в этом браузере.', hist_empty: 'Замеров пока нет. Первый результат появится здесь.',
       today: 'сегодня', yesterday: 'вчера',
+      ad_label: 'Реклама', privacy: 'Политика конфиденциальности',
       foot: 'Измерение выполняется через сеть Cloudflare. Результат зависит от устройства, сигнала Wi-Fi и провайдера. Данные об IP предоставляют ipwho.is и ipinfo.io.'
     },
     en: {
@@ -126,6 +128,7 @@
       conn: 'You’re connected through {isp}, and your location shows as {place}.', conn_isp: 'an unknown provider', conn_ip: 'Your IP: {ip}',
       hist_h: 'Your earlier tests', clear: 'Clear', hist_note: 'Tests are stored only in this browser.', hist_empty: 'No tests yet. Your first result will show up here.',
       today: 'today', yesterday: 'yesterday',
+      ad_label: 'Advertisement', privacy: 'Privacy policy',
       foot: 'Measured over the Cloudflare network. Results depend on your device, Wi-Fi signal and provider. IP details come from ipwho.is and ipinfo.io.'
     }
   };
