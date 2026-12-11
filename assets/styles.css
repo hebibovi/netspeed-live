@@ -28,13 +28,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .dial .ph{fill:var(--muted);font:600 13px Figtree,sans-serif;text-anchor:middle}
 .steps{display:flex;justify-content:center;gap:6px;list-style:none;margin:16px 0 0;padding:0;font-size:13px;font-weight:600;color:var(--muted)}
 .steps li{padding:5px 11px;border-radius:99px;border:1px solid var(--line)}
-.steps li.on{color:var(--bg);background:var(--green);border-color:var(--green)}
+.steps li.on{color:#06221c;background:var(--green);border-color:var(--green)}
 .steps li.done{color:var(--ink);border-color:#46e0b155}
 h1{margin:0;color:var(--muted);font-size:18px;font-weight:500}
 .lbl{margin:0;color:var(--muted);font-size:15px;min-height:1.4em}
 .big{display:flex;align-items:baseline;gap:10px;margin:0}
 .big b{font-size:clamp(68px,9vw,104px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--ink)}
-.big b.up{color:var(--blue)}.big span{font-size:20px;color:var(--muted);font-weight:600}
+.big b.up{color:var(--blue)}.big b.idle{color:var(--muted);opacity:.5}.big span{font-size:20px;color:var(--muted);font-weight:600}
 .say{font-size:20px;font-weight:700;margin:10px 0 0;min-height:1.5em}
 .sub{color:var(--muted);margin:2px 0 0;min-height:1.55em;max-width:34em}
 .row{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-top:24px}

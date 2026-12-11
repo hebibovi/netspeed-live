@@ -198,6 +198,7 @@
     go.disabled = true; go.classList.remove('ghost');
     $('say').textContent = '';
     $('n').textContent = '0'; $('n').className = ''; needle(0);
+    $('up').textContent = $('ping').textContent = $('jit').textContent = '—';
     setSteps('run'); renderResult();
     track('speed_test_started', { method: 'manual' });
 
@@ -245,7 +246,8 @@
       if (['latency', 'download', 'upload'].includes(type) && type !== phase) { phase = type; setSteps('run'); renderResult(); }
       tick();
     };
-    engine.onError = () => finish(engine.results);
+    // Single request errors are not fatal: the library keeps measuring, so only log them.
+    engine.onError = (error, status) => console.warn('NetSpeed measurement warning:', error, status);
     engine.onFinish = r => finish(r);
 
     function finish(r) {
@@ -259,7 +261,7 @@
       const jitter = r ? num(() => r.getUnloadedJitter()) : null;
       $('ph').textContent = 'Mbps';
       if (!down) {
-        last = { failed: 'fail_b' }; setSteps('idle'); needle(0); $('n').textContent = '0';
+        last = { failed: 'fail_b' }; setSteps('idle'); needle(0); $('n').textContent = '0'; $('n').className = 'idle';
         renderResult(); renderLists(); calc(); return;
       }
       const d = down / 1e6, u = up == null ? null : up / 1e6;
