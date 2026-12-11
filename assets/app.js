@@ -211,13 +211,15 @@
     const engine = new Lib({
       autoStart: false,
       // Short adaptive profile: fewer samples and smaller maximum transfers.
+      // Ping, then download, then upload. The small download between the two ping runs
+      // warms the connection so the cold first request does not inflate jitter.
       measurements: [
         { type: 'latency', numPackets: 1 },
         { type: 'download', bytes: 1e5, count: 1, bypassMinDuration: true },
         { type: 'latency', numPackets: 8 },
         { type: 'download', bytes: 1e6, count: 3 },
-        { type: 'upload', bytes: 1e6, count: 3 },
         { type: 'download', bytes: 1e7, count: 2 },
+        { type: 'upload', bytes: 1e6, count: 3 },
         { type: 'upload', bytes: 1e7, count: 2 }
       ],
       measureDownloadLoadedLatency: false,
@@ -226,26 +228,32 @@
       abortTestDuration: 25000
     });
 
+    // The dial and big number follow download only, eased so they glide instead of
+    // twitching with every sample. Ping, jitter and upload fill in live below.
+    let shown = 0;
     const tick = () => {
       const r = engine.results;
       if (!r) return;
-      if (phase === 'download') {
-        const b = num(() => r.getDownloadBandwidth());
-        if (b != null) { $('n').textContent = fmt(b / 1e6); $('n').className = ''; needle(b / 1e6); $('ph').textContent = t('ph_down'); }
-      } else if (phase === 'upload') {
-        const b = num(() => r.getUploadBandwidth());
-        if (b != null) { $('n').textContent = fmt(b / 1e6); $('n').className = 'up'; $('up').textContent = fmt(b / 1e6); needle(b / 1e6); $('ph').textContent = t('ph_up'); }
-      } else {
-        const p = num(() => r.getUnloadedLatency());
-        if (p != null) { $('ping').textContent = p.toFixed(0); needle(p); $('ph').textContent = t('ph_ping'); }
+      const p = num(() => r.getUnloadedLatency()), j = num(() => r.getUnloadedJitter());
+      if (p != null) $('ping').textContent = p.toFixed(0);
+      if (j != null) $('jit').textContent = fmt(j);
+      const d = num(() => r.getDownloadBandwidth());
+      if (d != null) {
+        const target = d / 1e6;
+        shown = shown ? shown + (target - shown) * 0.3 : target;
+        $('n').textContent = fmt(shown); $('n').className = ''; needle(shown);
       }
+      const u = num(() => r.getUploadBandwidth());
+      if (u != null) $('up').textContent = fmt(u / 1e6);
     };
     let done = false;
     const poll = setInterval(tick, 200);
     // Safety net in case the library never reports back.
     const guard = setTimeout(() => { try { engine.pause(); } catch {} finish(engine.results); }, 45000);
     engine.onResultsChange = ({ type }) => {
-      if (['latency', 'download', 'upload'].includes(type) && type !== phase) { phase = type; setSteps('run'); renderResult(); }
+      // The step indicator only moves forward, even when the warm-up returns to ping.
+      const order = ['latency', 'download', 'upload'];
+      if (order.indexOf(type) > order.indexOf(phase)) { phase = type; setSteps('run'); renderResult(); }
       tick();
     };
     // Single request errors are not fatal: the library keeps measuring, so only log them.
