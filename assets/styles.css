@@ -86,6 +86,14 @@ ul.list .no em{color:var(--pink)}
 .hist{list-style:none;margin:6px 0 0;padding:0}
 .hist li{display:flex;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
 .hist time{color:var(--muted);min-width:7.5em}.hist b{color:var(--ink);font-weight:700}.hist span{color:var(--muted);margin-left:auto}
+.faq{margin-top:64px;max-width:760px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:16px 32px 16px 0;font-weight:600;font-size:17px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:22px;font-weight:400;color:var(--muted)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0 0 18px;color:var(--muted);max-width:44em}
 footer{display:flex;justify-content:space-between;gap:24px;margin-top:64px;padding:22px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 footer p{margin:0;max-width:60em}footer span{white-space:nowrap}
 

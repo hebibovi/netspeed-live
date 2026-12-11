@@ -3,8 +3,8 @@
 (() => {
   const D = {
     az: {
-      meta_title: 'NetSpeed – İnternet Sürət Testi və Oyun Ping Analizi',
-      meta_desc: 'İnternet sürətini, ping və jitter-i pulsuz ölç. Oyun serverlərinə təxmini ping-i gör və oyunun nə qədər vaxta yüklənəcəyini hesabla.',
+      meta_title: 'İnternet Sürət Testi – Sürətini və Ping-i Yoxla | NetSpeed',
+      meta_desc: 'Pulsuz internet sürət testi: 10 saniyəyə yükləmə və göndərmə sürətini, ping və jitter-i yoxla. Oyunlarda gecikməni və oyunun neçə dəqiqəyə yüklənəcəyini gör.',
       light: 'İşıqlı', dark: 'Qaranlıq', to_light: 'İşıqlı rejimə keç', to_dark: 'Qaranlıq rejimə keç',
       h1: 'İnternetin nə qədər sürətlidir?',
       hint: 'Təxminən 10 saniyə çəkir. VPN açıqdırsa, əvvəlcə söndür.',
@@ -42,11 +42,18 @@
       conn: 'İnternetə {isp} vasitəsilə qoşulmusan, yerin {place} kimi görünür.', conn_isp: 'naməlum provayder', conn_ip: 'IP ünvanın: {ip}',
       hist_h: 'Əvvəlki ölçmələrin', clear: 'Təmizlə', hist_note: 'Ölçmələr yalnız bu brauzerdə qalır.', hist_empty: 'Hələ ölçməmisən. İlk nəticə burada görünəcək.',
       today: 'bu gün', yesterday: 'dünən',
+      faq_h: "Tez-tez verilən suallar",
+      fq1: "İnternet sürəti necə ölçülür?", fa1: "Düyməni basanda brauzerin Cloudflare serverlərinə kiçik və böyük fayllar göndərib qəbul edir. Ping qısa sorğuların cavab müddətidir, yükləmə və göndərmə sürəti isə saniyədə ötürülən məlumatın həcmidir (Mbps). Test təxminən 10 saniyə çəkir, heç nə quraşdırmaq lazım deyil.",
+      fq2: "Neçə Mbps yaxşı internet sayılır?", fa2: "Bir nəfərin video izləməsi və video zəngi üçün 10–25 Mbps kifayətdir. 4K video üçün təxminən 25 Mbps lazımdır, bir neçə nəfərin eyni anda istifadə etdiyi ev üçün isə 100 Mbps və daha çoxu rahatdır. Böyük oyunları tez yükləmək üçün 200 Mbps-dən yuxarı sürət hiss olunan fərq yaradır.",
+      fq3: "Ping nədir, oyun üçün neçə ms olmalıdır?", fa3: "Ping məlumatın serverə gedib-qayıtma müddətidir. Onlayn oyunlarda 40 ms-dən aşağı əla, 40–60 ms yaxşı, 60–100 ms oynanılandır; 100 ms-dən yuxarı gecikmə hiss olunur. Oyun ping-i həm sənin bağlantından, həm də oyun serverinin uzaqlığından asılıdır.",
+      fq4: "Jitter nədir?", fa4: "Jitter ping-in nə qədər dəyişkən olduğunu göstərir. 5 ms-dən aşağı jitter yaxşıdır. Yüksək jitter video zənglərdə səsin kəsilməsinə və oyunlarda qəfil gecikmələrə səbəb olur.",
+      fq5: "Niyə nəticə provayderin vəd etdiyindən azdır?", fa5: "Ən çox rast gəlinən səbəblər zəif Wi-Fi siqnalı, köhnə router, eyni anda işləyən digər yükləmələr və VPN-dir. Dəqiq nəticə üçün cihazı kabellə routerə qoş və ya routerə yaxın otur, digər yükləmələri dayandır və testi bir neçə dəfə təkrarla. Nəticə davamlı olaraq aşağıdırsa, provayderinə müraciət et.",
+      fq6: "Wi-Fi sürətini necə artırmaq olar?", fa6: "Routeri evin ortasına, divar və metal əşyalardan uzaq qoy. Mümkünsə 5 GHz şəbəkəyə qoşul: qısa məsafədə daha sürətlidir. Routeri arabir yenidən başlat və proqram təminatını yenilə. Böyük evdə mesh sistem və ya ikinci router kömək edir.",
       ad_label: 'Reklam', privacy: 'Məxfilik siyasəti',
       foot: 'Ölçmə Cloudflare şəbəkəsi üzərindən aparılır. Nəticə cihazdan, Wi-Fi siqnalından və provayderdən asılıdır. IP məlumatı ipwho.is və ipinfo.io xidmətlərindən alınır.'
     },
     ru: {
-      meta_title: 'NetSpeed – Тест скорости интернета и анализ игрового пинга',
+      meta_title: 'Тест скорости интернета – проверить скорость и пинг | NetSpeed',
       meta_desc: 'Бесплатно измерьте скорость интернета, пинг и джиттер. Узнайте примерный пинг до игровых серверов и время загрузки игр.',
       light: 'Светлая', dark: 'Тёмная', to_light: 'Переключить на светлую тему', to_dark: 'Переключить на тёмную тему',
       h1: 'Насколько быстрый у вас интернет?',
@@ -85,11 +92,18 @@
       conn: 'Вы подключены через {isp}, местоположение определяется как {place}.', conn_isp: 'неизвестного провайдера', conn_ip: 'Ваш IP: {ip}',
       hist_h: 'Ваши прошлые замеры', clear: 'Очистить', hist_note: 'Замеры хранятся только в этом браузере.', hist_empty: 'Замеров пока нет. Первый результат появится здесь.',
       today: 'сегодня', yesterday: 'вчера',
+      faq_h: "Частые вопросы",
+      fq1: "Как измеряется скорость интернета?", fa1: "После нажатия кнопки браузер отправляет и получает небольшие и крупные файлы с серверов Cloudflare. Пинг — это время ответа на короткие запросы, а скорость загрузки и отдачи — объём данных в секунду (Мбит/с). Тест занимает около 10 секунд и не требует установки.",
+      fq2: "Какая скорость интернета считается хорошей?", fa2: "Для видео и видеозвонков одного человека хватает 10–25 Мбит/с. Для 4K нужно около 25 Мбит/с, а для дома, где интернетом пользуются несколько человек одновременно, комфортно от 100 Мбит/с. Для быстрой загрузки больших игр заметная разница появляется от 200 Мбит/с.",
+      fq3: "Что такое пинг и какой нужен для игр?", fa3: "Пинг — время, за которое данные доходят до сервера и обратно. В онлайн-играх до 40 мс — отлично, 40–60 мс — хорошо, 60–100 мс — играть можно; выше 100 мс задержка заметна. Игровой пинг зависит и от вашего соединения, и от удалённости игрового сервера.",
+      fq4: "Что такое джиттер?", fa4: "Джиттер показывает, насколько меняется пинг. Джиттер ниже 5 мс — хорошо. Высокий джиттер вызывает обрывы звука в видеозвонках и внезапные задержки в играх.",
+      fq5: "Почему результат ниже, чем обещает провайдер?", fa5: "Чаще всего причина в слабом сигнале Wi-Fi, старом роутере, других загрузках или VPN. Для точного результата подключитесь кабелем или сядьте ближе к роутеру, остановите загрузки и повторите тест несколько раз. Если скорость постоянно ниже, обратитесь к провайдеру.",
+      fq6: "Как ускорить Wi-Fi?", fa6: "Поставьте роутер в центре квартиры, подальше от стен и металлических предметов. По возможности подключайтесь к сети 5 ГГц: на коротком расстоянии она быстрее. Периодически перезагружайте роутер и обновляйте его прошивку. В большом доме помогут mesh-система или второй роутер.",
       ad_label: 'Реклама', privacy: 'Политика конфиденциальности',
       foot: 'Измерение выполняется через сеть Cloudflare. Результат зависит от устройства, сигнала Wi-Fi и провайдера. Данные об IP предоставляют ipwho.is и ipinfo.io.'
     },
     en: {
-      meta_title: 'NetSpeed – Internet Speed Test & Gaming Ping Analyzer',
+      meta_title: 'Internet Speed Test – Check Your Speed and Ping | NetSpeed',
       meta_desc: 'Test your internet speed, ping and jitter for free. See estimated ping to game servers and how long games take to download.',
       light: 'Light', dark: 'Dark', to_light: 'Switch to light mode', to_dark: 'Switch to dark mode',
       h1: 'How fast is your internet?',
@@ -128,6 +142,13 @@
       conn: 'You’re connected through {isp}, and your location shows as {place}.', conn_isp: 'an unknown provider', conn_ip: 'Your IP: {ip}',
       hist_h: 'Your earlier tests', clear: 'Clear', hist_note: 'Tests are stored only in this browser.', hist_empty: 'No tests yet. Your first result will show up here.',
       today: 'today', yesterday: 'yesterday',
+      faq_h: "Frequently asked questions",
+      fq1: "How is internet speed measured?", fa1: "When you press the button, your browser sends and receives small and large files from Cloudflare servers. Ping is how fast short requests get answered; download and upload speed is how much data moves per second (Mbps). The test takes about 10 seconds and needs no install.",
+      fq2: "What is a good internet speed?", fa2: "For one person streaming and making video calls, 10–25 Mbps is enough. 4K video needs about 25 Mbps, and a home where several people are online at once is comfortable from 100 Mbps. For downloading big games quickly, speeds above 200 Mbps make a noticeable difference.",
+      fq3: "What is ping, and what ping is good for gaming?", fa3: "Ping is the round-trip time for data to reach a server and come back. In online games, under 40 ms is excellent, 40–60 ms is good and 60–100 ms is playable; above 100 ms the lag is noticeable. Game ping depends on both your connection and how far away the game server is.",
+      fq4: "What is jitter?", fa4: "Jitter shows how much your ping varies. Jitter under 5 ms is good. High jitter causes choppy audio on video calls and sudden lag spikes in games.",
+      fq5: "Why is my result lower than my plan?", fa5: "The usual causes are a weak Wi-Fi signal, an old router, other downloads running at the same time, or a VPN. For an accurate result, use a cable or sit near the router, pause other downloads and run the test a few times. If it stays low, contact your provider.",
+      fq6: "How can I make my Wi-Fi faster?", fa6: "Put the router in the middle of your home, away from walls and metal objects. Use the 5 GHz network when you can: it is faster at short range. Restart the router now and then and keep its firmware updated. In a large home, a mesh system or a second router helps.",
       ad_label: 'Advertisement', privacy: 'Privacy policy',
       foot: 'Measured over the Cloudflare network. Results depend on your device, Wi-Fi signal and provider. IP details come from ipwho.is and ipinfo.io.'
     }
