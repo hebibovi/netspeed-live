@@ -10,7 +10,7 @@
 
   // Speed Test library: self-hosted @cloudflare/speedtest 1.17.0, preloaded when idle
   // so the test starts instantly on click.
-  const SPEEDTEST_URL = new URL('assets/vendor/speedtest-1.17.0.js', document.baseURI).href;
+  const SPEEDTEST_URL = new URL('/assets/vendor/speedtest-1.17.0.js', location.origin).href;
   let libPromise = null;
   const loadLib = () => (libPromise ||= import(SPEEDTEST_URL).catch(e => { libPromise = null; throw e; }));
   const idle = fn => (window.requestIdleCallback || setTimeout)(fn);

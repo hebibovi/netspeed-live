@@ -24,3 +24,12 @@ python3 -m http.server 8123
 
 Production is hosted on GitHub Pages. Every push to `main` is deployed automatically by the
 `.github/workflows/deploy.yml` workflow.
+
+## Language pages
+
+`ru/index.html` and `en/index.html` are generated from `index.html` and the dictionary in
+`assets/i18n.js`. After changing either file, regenerate them before committing:
+
+```bash
+node scripts/build-langs.mjs
+```

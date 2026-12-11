@@ -156,9 +156,15 @@
   const KEY = 'netspeed-language-v1';
   const select = document.getElementById('languageSelect');
   const listeners = [];
-  let lang = 'az';
-  try { lang = localStorage.getItem(KEY) || 'az'; } catch {}
-  if (!D[lang]) lang = 'az';
+  // Each language has its own URL so search engines can index it: / (az), /ru/, /en/.
+  // The page's <html lang> decides the language; the saved choice only redirects the root page.
+  const PATHS = { az: '/', ru: '/ru/', en: '/en/' };
+  const lang = D[document.documentElement.lang] ? document.documentElement.lang : 'az';
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch {}
+  if (lang === 'az' && saved && saved !== 'az' && PATHS[saved] && location.pathname === '/') {
+    location.replace(PATHS[saved] + location.search + location.hash);
+  }
 
   const t = (key, vars = {}) => String(D[lang][key] ?? D.az[key] ?? key).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
 
@@ -173,9 +179,9 @@
 
   select.value = lang;
   select.addEventListener('change', () => {
-    lang = D[select.value] ? select.value : 'az';
-    try { localStorage.setItem(KEY, lang); } catch {}
-    apply();
+    const next = PATHS[select.value] ? select.value : 'az';
+    try { localStorage.setItem(KEY, next); } catch {}
+    if (next !== lang) location.href = PATHS[next] + location.search;
   });
 
   window.NS_I18N = { t, get lang() { return lang; }, onChange: fn => listeners.push(fn), apply };
