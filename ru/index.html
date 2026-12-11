@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7168W12MGD"></script>
@@ -30,7 +30,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png?v=2">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#080d18">
+<meta name="theme-color" content="#06070b">
 <meta name="google-adsense-account" content="ca-pub-6411414150465660">
 <title>Тест скорости интернета – проверить скорость и пинг | NetSpeed</title>
 <meta name="description" content="Бесплатно измерьте скорость интернета, пинг и джиттер. Узнайте примерный пинг до игровых серверов и время загрузки игр.">
@@ -144,68 +144,198 @@
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css?v=202612120030">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('netspeed-theme-v1')==='light'?'light':'dark'}catch(e){}</script>
+<link rel="stylesheet" href="/assets/styles.css?v=202612121010">
 </head>
 <body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 <aside class="ad ad-rail ad-left" data-slot="left" hidden><span class="ad-label" data-t="ad_label">Реклама</span><ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px"></ins></aside>
 <aside class="ad ad-rail ad-right" data-slot="right" hidden><span class="ad-label" data-t="ad_label">Реклама</span><ins class="adsbygoogle" style="display:inline-block;width:160px;height:600px"></ins></aside>
-<div class="w">
-<header><div class="brand"><svg class="logo" viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><defs><linearGradient id="logoRing" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#42e0b0"/><stop offset="1" stop-color="#248fa0"/></linearGradient></defs><path class="logo-track" d="M84 54A34 34 0 0 1 71.86 80.05" fill="none" stroke-width="10" stroke-linecap="round"/><path d="M28.14 80.05A34 34 0 1 1 84 54" fill="none" stroke="url(#logoRing)" stroke-width="10" stroke-linecap="round"/><path d="M50 54L68.4 38.6" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="54" r="7.5" fill="#46e0b1"/></svg><div>Net<span>Speed</span></div></div>
-  <div class="tools"><select id="languageSelect" class="lang" aria-label="Language"><option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option></select>
-  <button class="theme" id="themeToggle" type="button"><span id="themeIcon" aria-hidden="true">☀</span> <span id="themeText">Светлая</span></button></div></header>
+
+<header class="top" id="topbar">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop class="stop1" offset="0"/><stop class="stop2" offset="1"/></linearGradient></defs><path d="M84 54A34 34 0 0 1 71.86 80.05" fill="none" stroke="var(--rule-2)" stroke-width="10" stroke-linecap="round"/><path d="M28.14 80.05A34 34 0 1 1 84 54" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round"/><path d="M50 54L68.4 38.6" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="54" r="7.5" fill="url(#lg)"/></svg>
+    <span>NetSpeed</span>
+  </a>
+  <div class="top-actions">
+    <select id="languageSelect" class="icon-btn lang-sel" aria-label="Language"><option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option></select>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme">
+      <svg class="moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z" stroke-linejoin="round"/></svg>
+      <svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9L13 13M13 3l-1.1 1.1M4.1 11.9L3 13" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
 <main>
-<section class="test" aria-labelledby="h1">
-  <div class="dialcol"><div class="dial"><svg viewBox="0 0 300 300" id="dial" aria-hidden="true"></svg></div>
-    <ol class="steps" id="steps"><li data-p="latency" data-t="s_ping">Пинг</li><li data-p="download" data-t="s_down">Загрузка</li><li data-p="upload" data-t="s_up">Отдача</li></ol></div>
-  <div class="res">
-    <h1 id="h1" data-t="h1">Насколько быстрый у вас интернет?</h1>
-    <p class="lbl" id="lbl"></p>
-    <div class="big"><b id="n" class="idle">0</b><span>Mbps</span></div>
-    <p class="say" id="say" aria-live="polite"></p>
-    <p class="sub" id="sub" data-t="hint">Это займёт около 10 секунд. Если включён VPN, сначала отключите его.</p>
-    <div class="row"><button class="go" id="go" type="button" data-t="go">Проверить скорость</button></div>
-    <div class="facts"><div class="u"><b id="up">—</b> Mbps<span data-t="f_up">отдача</span><small data-t="f_up_s">видеозвонки, отправка файлов</small></div><div class="p"><b id="ping">—</b> ms<span data-t="f_ping">пинг</span><small data-t="f_ping_s">отклик в играх</small></div><div class="j"><b id="jit">—</b> ms<span data-t="f_jit">джиттер</span><small data-t="f_jit_s">обрывы звука</small></div></div>
-  </div>
-</section>
+  <section class="hero" id="hero" data-state="idle" aria-labelledby="h1">
 
-<div class="two">
-  <section><h2 data-t="acts_h">Что можно делать с таким интернетом?</h2><p class="lead" id="actsLead"></p><ul class="list" id="acts"></ul></section>
-  <section><h2 data-t="games_h">Какой будет пинг в играх?</h2><p class="lead" data-t="games_l">Примерно, до ближайших к Баку серверов.</p><ul class="list" id="games"></ul>
-    <p class="fine" data-t="games_f">Примерный пинг = типичный маршрут до сервера + дополнительная задержка вашего соединения. Это не прямое измерение до игрового сервера.</p></section>
-</div>
-
-<aside class="ad ad-inline" data-slot="inline" hidden><span class="ad-label" data-t="ad_label">Реклама</span><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>
-
-<section class="calc" aria-labelledby="calcH">
-  <h2 id="calcH" data-t="calc_h">За сколько скачается игра?</h2>
-  <p class="lead" data-t="calc_l">Выберите игру, при необходимости измените размер.</p>
-  <div class="calc-box">
-    <div class="fields">
-      <div class="fld"><label for="gameSelect" data-t="c_game">Игра</label><select id="gameSelect"><option value="212">GTA VI</option><option value="100">EA Sports FC 27</option><option value="130">Call of Duty: Black Ops 7 + Warzone</option><option value="85">Counter-Strike 2</option><option value="80">Fortnite</option><option value="75">Apex Legends</option><option value="60">Dota 2</option><option value="40">PUBG: Battlegrounds</option><option value="30">Valorant</option><option value="23">League of Legends</option><option value="custom" data-t="c_custom">Другая игра</option></select></div>
-      <div class="fld gb"><label for="gameSize" data-t="c_size">Размер</label><input id="gameSize" type="number" min="1" max="3000" value="212" data-tp="c_ph" placeholder="напр. 80"><span data-t="gb">ГБ</span></div>
+    <div class="state st-idle" id="stIdle">
+      <h1 class="eyebrow" id="h1" data-t="h1">Тест скорости интернета</h1>
+      <p class="display"><span data-t="disp1">Одно касание.</span><span class="grad" data-t="disp2">Десять секунд.</span></p>
+      <p class="lede" data-t="lede">Узнайте реальную скорость интернета и что с ней можно делать.</p>
+      <button class="go" id="startBtn" type="button">
+        <span data-t="start">Начать тест</span>
+        <span class="go-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <p class="go-meta" data-t="go_meta">Займёт около 10 секунд</p>
+      <p class="idle-msg" id="idleMsg" role="alert" hidden></p>
+      <p class="isp"><span class="pulse" aria-hidden="true"></span><span class="num connText" data-t="conn_load">Проверяем соединение…</span></p>
+      <p class="hint" data-t="vpn">Если включён VPN, сначала отключите его.</p>
     </div>
-    <div class="ans" aria-live="polite"><b id="calcT" class="wait">—</b><small id="calcN"></small></div>
-  </div>
-  <p class="fine" data-t="calc_f">Размеры основаны на официальных требованиях к памяти и данных магазинов (декабрь 2026) и могут меняться с обновлениями. Реальное время зависит и от скорости сервера и диска.</p>
-</section>
 
-<div class="two">
-  <section class="connsec"><p class="conn" id="conn"></p></section>
-  <section><div class="hh"><h2 data-t="hist_h">Ваши прошлые замеры</h2><button class="clear" id="clear" type="button" data-t="clear">Очистить</button></div><ul class="hist" id="hist"></ul><p class="lead" id="histNote"></p></section>
-</div>
-<section class="faq" aria-labelledby="faqH"><h2 id="faqH" data-t="faq_h">Частые вопросы</h2>
-  <details><summary data-t="fq1">Как измеряется скорость интернета?</summary><p data-t="fa1">После нажатия кнопки браузер отправляет и получает небольшие и крупные файлы с серверов Cloudflare. Пинг — это время ответа на короткие запросы, а скорость загрузки и отдачи — объём данных в секунду (Мбит/с). Тест занимает около 10 секунд и не требует установки.</p></details>
-  <details><summary data-t="fq2">Какая скорость интернета считается хорошей?</summary><p data-t="fa2">Для видео и видеозвонков одного человека хватает 10–25 Мбит/с. Для 4K нужно около 25 Мбит/с, а для дома, где интернетом пользуются несколько человек одновременно, комфортно от 100 Мбит/с. Для быстрой загрузки больших игр заметная разница появляется от 200 Мбит/с.</p></details>
-  <details><summary data-t="fq3">Что такое пинг и какой нужен для игр?</summary><p data-t="fa3">Пинг — время, за которое данные доходят до сервера и обратно. В онлайн-играх до 40 мс — отлично, 40–60 мс — хорошо, 60–100 мс — играть можно; выше 100 мс задержка заметна. Игровой пинг зависит и от вашего соединения, и от удалённости игрового сервера.</p></details>
-  <details><summary data-t="fq4">Что такое джиттер?</summary><p data-t="fa4">Джиттер показывает, насколько меняется пинг. Джиттер ниже 5 мс — хорошо. Высокий джиттер вызывает обрывы звука в видеозвонках и внезапные задержки в играх.</p></details>
-  <details><summary data-t="fq5">Почему результат ниже, чем обещает провайдер?</summary><p data-t="fa5">Чаще всего причина в слабом сигнале Wi-Fi, старом роутере, других загрузках или VPN. Для точного результата подключитесь кабелем или сядьте ближе к роутеру, остановите загрузки и повторите тест несколько раз. Если скорость постоянно ниже, обратитесь к провайдеру.</p></details>
-  <details><summary data-t="fq6">Как ускорить Wi-Fi?</summary><p data-t="fa6">Поставьте роутер в центре квартиры, подальше от стен и металлических предметов. По возможности подключайтесь к сети 5 ГГц: на коротком расстоянии она быстрее. Периодически перезагружайте роутер и обновляйте его прошивку. В большом доме помогут mesh-система или второй роутер.</p></details>
-</section>
+    <div class="state st-run" id="stRun" tabindex="-1" inert>
+      <ol class="phases">
+        <li class="ph" data-p="ping"><span class="ph-top"><span class="ph-name" data-t="s_ping">Пинг</span><span class="ph-val num" id="pv-ping"></span></span><span class="ph-track"><span class="ph-fill" id="pf-ping"></span></span></li>
+        <li class="ph" data-p="down"><span class="ph-top"><span class="ph-name" data-t="s_down">Загрузка</span><span class="ph-val num" id="pv-down"></span></span><span class="ph-track"><span class="ph-fill" id="pf-down"></span></span></li>
+        <li class="ph" data-p="up"><span class="ph-top"><span class="ph-name" data-t="s_up">Отдача</span><span class="ph-val num" id="pv-up"></span></span><span class="ph-track"><span class="ph-fill" id="pf-up"></span></span></li>
+      </ol>
+      <div class="live" aria-hidden="true">
+        <span class="live-label"><i></i><span id="liveLabel"></span></span>
+        <div class="dialwrap">
+          <svg class="arc" viewBox="0 0 200 176" aria-hidden="true">
+            <defs><linearGradient id="arcGrad" x1="0" y1="1" x2="1" y2="0"><stop class="stop1" offset="0"/><stop class="stop2" offset="1"/></linearGradient></defs>
+            <path class="arc-track" d="M36.36 163.64A90 90 0 1 1 163.64 163.64" pathLength="1"/>
+            <path class="arc-fill" id="arcFill" d="M36.36 163.64A90 90 0 1 1 163.64 163.64" pathLength="1"/>
+            <g class="arc-ticks" id="arcTicks"></g>
+          </svg>
+          <div class="live-num num"><span id="liveNum">0</span><span class="live-unit" id="liveUnit">ms</span></div>
+        </div>
+        <svg class="spark" viewBox="0 0 340 46" preserveAspectRatio="none">
+          <defs><linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
+          <path class="ar" id="sparkArea" d=""/>
+          <path class="ln" id="sparkLine" d=""/>
+        </svg>
+      </div>
+      <ul class="run-meta num" aria-hidden="true">
+        <li><span data-t="s_ping">Пинг</span><b id="rmPing">—</b></li>
+        <li><span data-t="k_jit">Джиттер</span><b id="rmJit">—</b></li>
+        <li><span data-t="s_down">Загрузка</span><b id="rmDown">—</b></li>
+      </ul>
+      <button class="ghost" id="cancelBtn" type="button" data-t="cancel">Остановить</button>
+    </div>
+
+    <div class="state st-done" id="stDone" tabindex="-1" inert>
+      <h2 class="sr-only" data-t="res_h">Результат</h2>
+      <div class="res-main">
+        <p class="res-label rise" style="--d:0"><i aria-hidden="true"></i><span data-t="s_down">Загрузка</span></p>
+        <p class="res-big num rise" style="--d:1"><span id="resDown">0</span><span class="u">Mbps</span></p>
+        <p class="res-verdict rise" style="--d:2" id="resDownV"></p>
+      </div>
+      <ul class="res-side">
+        <li class="res-row rise" style="--d:3"><span class="k" data-t="s_up">Отдача</span><span class="v num"><span id="resUp">0</span><small>Mbps</small></span><span class="d" id="resUpV"></span></li>
+        <li class="res-row rise" style="--d:4"><span class="k" data-t="s_ping">Пинг</span><span class="v num"><span id="resPing">0</span><small>ms</small></span><span class="d" id="resPingV"></span></li>
+        <li class="res-row rise" style="--d:5"><span class="k" data-t="k_jit">Джиттер</span><span class="v num"><span id="resJit">0</span><small>ms</small></span><span class="d" id="resJitV"></span></li>
+      </ul>
+      <div class="res-foot rise" style="--d:6">
+        <button class="btn" id="retestBtn" type="button">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-t="again">Проверить снова</span>
+        </button>
+        <p class="res-meta num"><span class="connText">—</span><br><span id="resTime"></span></p>
+        <a class="cue" href="#after" id="scrollCue"><span data-t="cue">Что это значит?</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="after" id="after" hidden>
+    <section class="blk reveal" aria-labelledby="h-caps">
+      <div class="blk-head">
+        <span class="idx rise" style="--d:0">01</span>
+        <h2 id="h-caps" class="rise" style="--d:1" data-t="acts_h">Что можно делать с таким интернетом?</h2>
+        <p class="blk-lede rise" style="--d:2" data-t="caps_l">Простая оценка повседневных задач по измеренной скорости.</p>
+      </div>
+      <ul class="caps" id="capList"></ul>
+    </section>
+
+    <section class="blk reveal" aria-labelledby="h-games">
+      <div class="blk-head">
+        <span class="idx rise" style="--d:0">02</span>
+        <h2 id="h-games" class="rise" style="--d:1" data-t="games_h">Какой будет пинг в играх?</h2>
+        <p class="blk-lede rise" style="--d:2" data-t="games_l2">Примерный пинг до ближайших игровых серверов. До 60 мс — хорошо, больше 100 мс — плохо.</p>
+      </div>
+      <div>
+        <ul class="games" id="gameList"></ul>
+        <div class="scale num" aria-hidden="true"><span></span><span><em>0</em><em>50</em><em>100</em><em>150 ms</em></span></div>
+        <p class="fine" data-t="games_f">Примерный пинг = типичный маршрут до сервера + дополнительная задержка вашего соединения. Это не прямое измерение до игрового сервера.</p>
+      </div>
+    </section>
+
+    <section class="blk reveal" aria-labelledby="h-calc">
+      <div class="blk-head">
+        <span class="idx rise" style="--d:0">03</span>
+        <h2 id="h-calc" class="rise" style="--d:1" data-t="calc_h">За сколько скачается игра?</h2>
+        <p class="blk-lede rise" style="--d:2" data-t="calc_l2">Выберите игру или введите размер — посчитаем время загрузки на вашей скорости.</p>
+      </div>
+      <div class="rise" style="--d:3">
+        <div class="chips" id="calcChips" role="group"></div>
+        <div class="gb">
+          <label for="calcGb" data-t="c_size">Размер</label>
+          <span class="gb-field"><input id="calcGb" class="num" type="number" inputmode="decimal" min="1" max="5000" step="1" value="85" aria-describedby="calcErr"><span>GB</span></span>
+          <span class="gb-err" id="calcErr" role="alert"></span>
+        </div>
+        <p class="calc-out num" id="calcOut" aria-live="polite"></p>
+        <p class="calc-sub num" id="calcSub"></p>
+        <ul class="cmp num" id="calcCmp"></ul>
+        <p class="fine" data-t="calc_f">Размеры основаны на официальных требованиях к памяти и данных магазинов (декабрь 2026) и могут меняться с обновлениями. Реальное время зависит и от скорости сервера и диска.</p>
+      </div>
+    </section>
+
+    <section class="blk reveal" aria-labelledby="h-hist">
+      <div class="blk-head">
+        <span class="idx rise" style="--d:0">04</span>
+        <h2 id="h-hist" class="rise" style="--d:1" data-t="hist_h">Ваши прошлые замеры</h2>
+        <p class="blk-lede rise" style="--d:2" id="histLede"></p>
+      </div>
+      <div>
+        <div class="hist-wrap">
+          <ol class="hist num" id="histBars"></ol>
+        </div>
+        <p class="hist-note rise" style="--d:3" id="histNote"></p>
+        <p class="hist-foot"><span data-t="hist_note">Замеры хранятся только в этом браузере.</span> <button class="linkbtn" id="clear" type="button" data-t="clear">Очистить</button></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="ad-band"><aside class="ad ad-inline" data-slot="inline" hidden><span class="ad-label" data-t="ad_label">Реклама</span><ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins></aside></div>
+
+  <div class="faq-sec">
+    <section class="blk reveal" aria-labelledby="h-faq" id="faq">
+      <div class="blk-head">
+        <span class="idx rise" style="--d:0">FAQ</span>
+        <h2 id="h-faq" class="rise" style="--d:1" data-t="faq_h">Частые вопросы</h2>
+      </div>
+      <ul class="faq-list rise" style="--d:2" id="faqList">
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa1" id="fq1"><span data-t="fq1">Как измеряется скорость интернета?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa1" role="region" aria-labelledby="fq1"><div><p data-t="fa1">После нажатия кнопки браузер отправляет и получает небольшие и крупные файлы с серверов Cloudflare. Пинг — это время ответа на короткие запросы, а скорость загрузки и отдачи — объём данных в секунду (Мбит/с). Тест занимает около 10 секунд и не требует установки.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa2" id="fq2"><span data-t="fq2">Какая скорость интернета считается хорошей?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa2" role="region" aria-labelledby="fq2"><div><p data-t="fa2">Для видео и видеозвонков одного человека хватает 10–25 Мбит/с. Для 4K нужно около 25 Мбит/с, а для дома, где интернетом пользуются несколько человек одновременно, комфортно от 100 Мбит/с. Для быстрой загрузки больших игр заметная разница появляется от 200 Мбит/с.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa3" id="fq3"><span data-t="fq3">Что такое пинг и какой нужен для игр?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa3" role="region" aria-labelledby="fq3"><div><p data-t="fa3">Пинг — время, за которое данные доходят до сервера и обратно. В онлайн-играх до 40 мс — отлично, 40–60 мс — хорошо, 60–100 мс — играть можно; выше 100 мс задержка заметна. Игровой пинг зависит и от вашего соединения, и от удалённости игрового сервера.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa4" id="fq4"><span data-t="fq4">Что такое джиттер?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa4" role="region" aria-labelledby="fq4"><div><p data-t="fa4">Джиттер показывает, насколько меняется пинг. Джиттер ниже 5 мс — хорошо. Высокий джиттер вызывает обрывы звука в видеозвонках и внезапные задержки в играх.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa5" id="fq5"><span data-t="fq5">Почему результат ниже, чем обещает провайдер?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa5" role="region" aria-labelledby="fq5"><div><p data-t="fa5">Чаще всего причина в слабом сигнале Wi-Fi, старом роутере, других загрузках или VPN. Для точного результата подключитесь кабелем или сядьте ближе к роутеру, остановите загрузки и повторите тест несколько раз. Если скорость постоянно ниже, обратитесь к провайдеру.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa6" id="fq6"><span data-t="fq6">Как ускорить Wi-Fi?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa6" role="region" aria-labelledby="fq6"><div><p data-t="fa6">Поставьте роутер в центре квартиры, подальше от стен и металлических предметов. По возможности подключайтесь к сети 5 ГГц: на коротком расстоянии она быстрее. Периодически перезагружайте роутер и обновляйте его прошивку. В большом доме помогут mesh-система или второй роутер.</p></div></div></li>
+      </ul>
+    </section>
+  </div>
 </main>
-<footer><p data-t="foot">Измерение выполняется через сеть Cloudflare. Результат зависит от устройства, сигнала Wi-Fi и провайдера. Данные об IP предоставляют ipwho.is и ipinfo.io.</p><span><a href="/privacy.html" data-t="privacy">Политика конфиденциальности</a> · © 2026 NetSpeed</span></footer>
+
+<div class="foot-wrap">
+  <footer class="foot">
+    <span data-t="foot">Измерение выполняется через сеть Cloudflare. Результат зависит от устройства, сигнала Wi-Fi и провайдера. Данные об IP предоставляют ipwho.is и ipinfo.io.</span>
+    <nav><a href="/privacy.html" data-t="privacy">Политика конфиденциальности</a><span>© 2026 NetSpeed</span></nav>
+  </footer>
 </div>
-<script src="/assets/i18n.js?v=202612120030"></script>
-<script src="/assets/app.js?v=202612120030"></script>
-<script src="/assets/ads.js?v=202612120030"></script>
+<div class="sr-only" role="status" aria-live="polite" id="sr"></div>
+
+<script src="/assets/i18n.js?v=202612121010"></script>
+<script src="/assets/app.js?v=202612121010"></script>
+<script src="/assets/ads.js?v=202612121010"></script>
 </body></html>

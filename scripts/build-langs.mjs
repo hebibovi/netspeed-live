@@ -12,7 +12,13 @@ const D = new Function(`return ${i18n.match(/const D = (\{[\s\S]*?\n  \});/)[1]}
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const attr = s => esc(s).replace(/"/g, '&quot;');
 
-let base = readFileSync('index.html', 'utf8');
+// Static text: every data-t element holds plain text only.
+const fillText = (s, d) => s
+  .replace(/(<(\w+)\b[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(<\/\2>)/g, (m, open, tag, key, text, close) => d[key] != null ? open + esc(d[key]) + close : m)
+  .replace(/(data-tp="(\w+)" placeholder=")[^"]*/g, (m, a, key) => d[key] != null ? a + attr(d[key]) : m);
+
+// The Azerbaijani page is filled from the dictionary too, so its HTML always matches i18n.js.
+let base = fillText(readFileSync('index.html', 'utf8'), D.az);
 
 // hreflang alternates, kept in sync on the root page too.
 const alternates = Object.entries(PATHS).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${p}">`).join('\n')
@@ -24,7 +30,7 @@ writeFileSync('index.html', base);
 for (const lang of ['ru', 'en']) {
   const d = D[lang];
   let s = base;
-  s = s.replace('<html lang="az">', `<html lang="${lang}">`);
+  s = s.replace('<html lang="az"', `<html lang="${lang}"`);
   s = s.replace(/<title>[^<]*<\/title>/, `<title>${esc(d.meta_title)}</title>`);
   for (const sel of ['name="description"', 'property="og:description"', 'name="twitter:description"'])
     s = s.replace(new RegExp(`(<meta ${sel} content=")[^"]*`), `$1${attr(d.meta_desc)}`);
@@ -48,10 +54,7 @@ for (const lang of ['ru', 'en']) {
     return `${a}\n${JSON.stringify(g, null, 1)}\n${b}`;
   });
 
-  // Static text: every data-t element holds plain text only.
-  s = s.replace(/(<(\w+)\b[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(<\/\2>)/g, (m, open, tag, key, text, close) => d[key] != null ? open + esc(d[key]) + close : m);
-  s = s.replace(/(data-tp="(\w+)" placeholder=")[^"]*/g, (m, a, key) => d[key] != null ? a + attr(d[key]) : m);
-  s = s.replace(/(<span id="themeText">)[^<]*/, `$1${esc(d.light)}`);
+  s = fillText(s, d);
   const alt = { ru: 'Логотип NetSpeed со спидометром и надписью “Internet speed test”', en: 'NetSpeed speedometer logo with the text “Internet speed test”' }[lang];
   s = s.replace(/(<meta (?:property="og:image:alt"|name="twitter:image:alt") content=")[^"]*/g, `$1${alt}`);
 

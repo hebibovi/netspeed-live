@@ -52,5 +52,5 @@
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
   window.addEventListener('netspeed:test', e => { if (!e.detail.running) load(); });
   // A window widened later may now have room for the side rails.
-  matchMedia('(min-width: 1480px)').addEventListener?.('change', () => { if (scriptLoaded) load(); });
+  matchMedia('(min-width: 1700px)').addEventListener?.('change', () => { if (scriptLoaded) load(); });
 })();
