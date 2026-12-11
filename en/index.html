@@ -95,23 +95,23 @@
      "name": "How is internet speed measured?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "When you press the button, your browser sends and receives small and large files from Cloudflare servers. Ping is how fast short requests get answered; download and upload speed is how much data moves per second (Mbps). The test takes about 10 seconds and needs no install."
+      "text": "When the test starts, the browser exchanges data with Cloudflare servers. Ping indicates the server's response time, while download and upload speed indicate the amount of data transferred per second (Mbps). The test takes approximately 10 seconds and requires no software installation."
      }
     },
     {
      "@type": "Question",
-     "name": "What is a good internet speed?",
+     "name": "What internet speed is considered good?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "For one person streaming and making video calls, 10–25 Mbps is enough. 4K video needs about 25 Mbps, and a home where several people are online at once is comfortable from 100 Mbps. For downloading big games quickly, speeds above 200 Mbps make a noticeable difference."
+      "text": "For a single user streaming video and making video calls, 10–25 Mbps is sufficient. 4K video requires approximately 25 Mbps. For households where several people are online at the same time, 100 Mbps or higher is recommended. For downloading large games quickly, speeds above 200 Mbps make a noticeable difference."
      }
     },
     {
      "@type": "Question",
-     "name": "What is ping, and what ping is good for gaming?",
+     "name": "What is ping, and what ping is suitable for online gaming?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Ping is the round-trip time for data to reach a server and come back. In online games, under 40 ms is excellent, 40–60 ms is good and 60–100 ms is playable; above 100 ms the lag is noticeable. Game ping depends on both your connection and how far away the game server is."
+      "text": "Ping is the time required for data to travel to a server and back. In online games, a ping below 40 ms is considered excellent, 40–60 ms good, and 60–100 ms acceptable. Above 100 ms, the delay becomes noticeable. In-game ping depends on both the internet connection and the distance to the game server."
      }
     },
     {
@@ -119,23 +119,23 @@
      "name": "What is jitter?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Jitter shows how much your ping varies. Jitter under 5 ms is good. High jitter causes choppy audio on video calls and sudden lag spikes in games."
+      "text": "Jitter measures the stability of ping. A jitter value below 5 ms is considered normal. High jitter causes audio interruptions during video calls and sudden delays in online games."
      }
     },
     {
      "@type": "Question",
-     "name": "Why is my result lower than my plan?",
+     "name": "Why is the result lower than the speed advertised by my provider?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The usual causes are a weak Wi-Fi signal, an old router, other downloads running at the same time, or a VPN. For an accurate result, use a cable or sit near the router, pause other downloads and run the test a few times. If it stays low, contact your provider."
+      "text": "The most common causes are a weak Wi-Fi signal, an outdated router, background downloads or an active VPN. For an accurate result, it is recommended to connect the device by cable or move closer to the router, pause other downloads and repeat the test several times. If the speed remains low, contact your internet provider."
      }
     },
     {
      "@type": "Question",
-     "name": "How can I make my Wi-Fi faster?",
+     "name": "How can Wi-Fi speed be improved?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Put the router in the middle of your home, away from walls and metal objects. Use the 5 GHz network when you can: it is faster at short range. Restart the router now and then and keep its firmware updated. In a large home, a mesh system or a second router helps."
+      "text": "The router should be placed in a central location, away from walls and metal objects. Where possible, connect to the 5 GHz network, as it provides higher speeds over short distances. It is also recommended to restart the router periodically and keep its firmware up to date. In larger homes, a mesh system or an additional router improves coverage."
      }
     }
    ]
@@ -146,7 +146,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('netspeed-theme-v1')==='light'?'light':'dark'}catch(e){}</script>
-<link rel="stylesheet" href="/assets/styles.css?v=202612121030">
+<link rel="stylesheet" href="/assets/styles.css?v=202612121040">
 </head>
 <body>
 <canvas id="field" aria-hidden="true"></canvas>
@@ -306,22 +306,21 @@
   <div class="faq-sec">
     <section class="blk reveal" aria-labelledby="h-faq" id="faq">
       <div class="blk-head">
-        <span class="idx rise" style="--d:0">FAQ</span>
         <h2 id="h-faq" class="rise" style="--d:1" data-t="faq_h">Frequently asked questions</h2>
       </div>
       <ul class="faq-list rise" style="--d:2" id="faqList">
       <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa1" id="fq1"><span data-t="fq1">How is internet speed measured?</span><span class="pm" aria-hidden="true"></span></button></h3>
-        <div class="faq-a" id="fa1" role="region" aria-labelledby="fq1"><div><p data-t="fa1">When you press the button, your browser sends and receives small and large files from Cloudflare servers. Ping is how fast short requests get answered; download and upload speed is how much data moves per second (Mbps). The test takes about 10 seconds and needs no install.</p></div></div></li>
-      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa2" id="fq2"><span data-t="fq2">What is a good internet speed?</span><span class="pm" aria-hidden="true"></span></button></h3>
-        <div class="faq-a" id="fa2" role="region" aria-labelledby="fq2"><div><p data-t="fa2">For one person streaming and making video calls, 10–25 Mbps is enough. 4K video needs about 25 Mbps, and a home where several people are online at once is comfortable from 100 Mbps. For downloading big games quickly, speeds above 200 Mbps make a noticeable difference.</p></div></div></li>
-      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa3" id="fq3"><span data-t="fq3">What is ping, and what ping is good for gaming?</span><span class="pm" aria-hidden="true"></span></button></h3>
-        <div class="faq-a" id="fa3" role="region" aria-labelledby="fq3"><div><p data-t="fa3">Ping is the round-trip time for data to reach a server and come back. In online games, under 40 ms is excellent, 40–60 ms is good and 60–100 ms is playable; above 100 ms the lag is noticeable. Game ping depends on both your connection and how far away the game server is.</p></div></div></li>
+        <div class="faq-a" id="fa1" role="region" aria-labelledby="fq1"><div><p data-t="fa1">When the test starts, the browser exchanges data with Cloudflare servers. Ping indicates the server's response time, while download and upload speed indicate the amount of data transferred per second (Mbps). The test takes approximately 10 seconds and requires no software installation.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa2" id="fq2"><span data-t="fq2">What internet speed is considered good?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa2" role="region" aria-labelledby="fq2"><div><p data-t="fa2">For a single user streaming video and making video calls, 10–25 Mbps is sufficient. 4K video requires approximately 25 Mbps. For households where several people are online at the same time, 100 Mbps or higher is recommended. For downloading large games quickly, speeds above 200 Mbps make a noticeable difference.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa3" id="fq3"><span data-t="fq3">What is ping, and what ping is suitable for online gaming?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa3" role="region" aria-labelledby="fq3"><div><p data-t="fa3">Ping is the time required for data to travel to a server and back. In online games, a ping below 40 ms is considered excellent, 40–60 ms good, and 60–100 ms acceptable. Above 100 ms, the delay becomes noticeable. In-game ping depends on both the internet connection and the distance to the game server.</p></div></div></li>
       <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa4" id="fq4"><span data-t="fq4">What is jitter?</span><span class="pm" aria-hidden="true"></span></button></h3>
-        <div class="faq-a" id="fa4" role="region" aria-labelledby="fq4"><div><p data-t="fa4">Jitter shows how much your ping varies. Jitter under 5 ms is good. High jitter causes choppy audio on video calls and sudden lag spikes in games.</p></div></div></li>
-      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa5" id="fq5"><span data-t="fq5">Why is my result lower than my plan?</span><span class="pm" aria-hidden="true"></span></button></h3>
-        <div class="faq-a" id="fa5" role="region" aria-labelledby="fq5"><div><p data-t="fa5">The usual causes are a weak Wi-Fi signal, an old router, other downloads running at the same time, or a VPN. For an accurate result, use a cable or sit near the router, pause other downloads and run the test a few times. If it stays low, contact your provider.</p></div></div></li>
-      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa6" id="fq6"><span data-t="fq6">How can I make my Wi-Fi faster?</span><span class="pm" aria-hidden="true"></span></button></h3>
-        <div class="faq-a" id="fa6" role="region" aria-labelledby="fq6"><div><p data-t="fa6">Put the router in the middle of your home, away from walls and metal objects. Use the 5 GHz network when you can: it is faster at short range. Restart the router now and then and keep its firmware updated. In a large home, a mesh system or a second router helps.</p></div></div></li>
+        <div class="faq-a" id="fa4" role="region" aria-labelledby="fq4"><div><p data-t="fa4">Jitter measures the stability of ping. A jitter value below 5 ms is considered normal. High jitter causes audio interruptions during video calls and sudden delays in online games.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa5" id="fq5"><span data-t="fq5">Why is the result lower than the speed advertised by my provider?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa5" role="region" aria-labelledby="fq5"><div><p data-t="fa5">The most common causes are a weak Wi-Fi signal, an outdated router, background downloads or an active VPN. For an accurate result, it is recommended to connect the device by cable or move closer to the router, pause other downloads and repeat the test several times. If the speed remains low, contact your internet provider.</p></div></div></li>
+      <li class="faq-item"><h3><button class="faq-q" type="button" aria-expanded="false" aria-controls="fa6" id="fq6"><span data-t="fq6">How can Wi-Fi speed be improved?</span><span class="pm" aria-hidden="true"></span></button></h3>
+        <div class="faq-a" id="fa6" role="region" aria-labelledby="fq6"><div><p data-t="fa6">The router should be placed in a central location, away from walls and metal objects. Where possible, connect to the 5 GHz network, as it provides higher speeds over short distances. It is also recommended to restart the router periodically and keep its firmware up to date. In larger homes, a mesh system or an additional router improves coverage.</p></div></div></li>
       </ul>
     </section>
   </div>
@@ -335,7 +334,7 @@
 </div>
 <div class="sr-only" role="status" aria-live="polite" id="sr"></div>
 
-<script src="/assets/i18n.js?v=202612121030"></script>
-<script src="/assets/app.js?v=202612121030"></script>
-<script src="/assets/ads.js?v=202612121030"></script>
+<script src="/assets/i18n.js?v=202612121040"></script>
+<script src="/assets/app.js?v=202612121040"></script>
+<script src="/assets/ads.js?v=202612121040"></script>
 </body></html>
