@@ -33,7 +33,7 @@
       games_f: 'Təxmini ping = serverə tipik marşrut + sənin bağlantının əlavə gecikməsi. Bu, oyun serverinə birbaşa ölçmə deyil.',
       server: '{c} serveri', Vienna: 'Vyana', Istanbul: 'İstanbul', Bahrain: 'Bəhreyn', Dubai: 'Dubay',
       g_ok: ', rahat', g_mid: ', oynamaq olar', g_no: ', gecikəcək',
-      calc_h: 'Oyun neçə dəqiqəyə düşər?', calc_l: 'Oyunu seç, lazım olsa ölçünü dəyiş.',
+      calc_h: 'Oyun neçə dəqiqəyə yüklənər?', calc_l: 'Oyunu seç, lazım olsa ölçünü dəyiş.',
       c_game: 'Oyun', c_size: 'Ölçü', gb: 'GB', c_ph: 'məs. 80', c_custom: 'Digər oyun',
       c_wait: 'Testdən sonra hesablanacaq', c_bad: 'Ölçünü düzgün yaz',
       c_hm: '{h} saat {m} dəq', c_m: '{m} dəqiqə', c_lt: '1 dəqiqədən az', c_note: 'Təxminən, {d} Mbps sürətinlə',

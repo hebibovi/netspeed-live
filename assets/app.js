@@ -492,7 +492,7 @@ const GAMES = [
 ];
 const gamePing = ref => Math.round(ref + Math.max(0, R.ping - 10) + (R.jitter || 0));
 const DL = [['GTA VI', 212], ['Call of Duty BO7', 130], ['EA FC 27', 100], ['CS2', 85], ['Fortnite', 80], ['Apex Legends', 75], ['Dota 2', 60], ['PUBG', 40], ['Valorant', 30], ['LoL', 23]];
-let calcGB = 85;
+let calcGB = 85, customGB = false; // customGB: the "Other game" chip is active
 
 function renderCaps() {
   $('#capList').innerHTML = CAPS.map(([k, st], i) => {
@@ -514,11 +514,13 @@ function renderGames() {
 }
 function renderChips() {
   $('#calcChips').innerHTML = DL.map(d =>
-    '<button type="button" class="chip" data-gb="' + d[1] + '" aria-pressed="' + (d[1] === calcGB) + '">' + esc(d[0]) + ' <small class="num">' + d[1] + ' GB</small></button>'
-  ).join('');
+    '<button type="button" class="chip" data-gb="' + d[1] + '" aria-pressed="false">' + esc(d[0]) + ' <small class="num">' + d[1] + ' GB</small></button>'
+  ).join('') + '<button type="button" class="chip" data-gb="custom" aria-pressed="false">' + esc(t('c_custom')) + '</button>';
 }
 function renderCalc() {
   const mb = R.down;
+  document.querySelectorAll('#calcChips .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.gb === 'custom' ? customGB : !customGB && Number(b.dataset.gb) === calcGB)));
+  if (!(calcGB > 0)) { $('#calcOut').innerHTML = '—'; $('#calcSub').textContent = t('c_bad'); $('#calcCmp').innerHTML = ''; return; }
   $('#calcOut').innerHTML = timeHTML(gbMin(calcGB, mb));
   $('#calcSub').textContent = t('calc_sub', { gb: calcGB, d: fmt1(mb) });
   const rows = [[t('cmp_me'), mb, true], ['100 Mbps', 100], ['500 Mbps', 500], ['1000 Mbps', 1000]];
@@ -527,7 +529,6 @@ function renderCalc() {
   $('#calcCmp').innerHTML = rows.map((r, i) =>
     '<li class="' + (r[2] ? 'me' : '') + '"><span class="l">' + esc(r[0]) + '</span><span><span class="bar" style="--w:' + (mins[i] / mx * 100).toFixed(1) + '%"></span></span><span class="t">' + esc(timeText(mins[i])) + '</span></li>'
   ).join('');
-  document.querySelectorAll('#calcChips .chip').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.gb) === calcGB)));
 }
 
 /* ---------- history (kept only in this browser) ---------- */
@@ -667,8 +668,15 @@ $('#retestBtn').addEventListener('click', () => { window.scrollTo({ top: 0, beha
 $('#scrollCue').addEventListener('click', e => { e.preventDefault(); after.querySelector('.blk').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); });
 $('#calcChips').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  calcGB = Number(b.dataset.gb);
-  $('#calcGb').value = calcGB; $('#calcErr').textContent = '';
+  $('#calcErr').textContent = '';
+  if (b.dataset.gb === 'custom') {
+    // "Other game": clear the size and let the visitor type their own
+    customGB = true; calcGB = 0; $('#calcGb').value = '';
+    renderCalc(); $('#calcGb').focus();
+    return;
+  }
+  customGB = false; calcGB = Number(b.dataset.gb);
+  $('#calcGb').value = calcGB;
   renderCalc();
   track('download_calculator_used', { input_method: 'preset', game_size_gb: calcGB });
 });
@@ -677,6 +685,8 @@ $('#calcGb').addEventListener('input', e => {
   if (!isFinite(v) || v < 1 || v > 5000) { $('#calcErr').textContent = t('c_err'); return; }
   $('#calcErr').textContent = '';
   calcGB = Math.round(v * 10) / 10;
+  // a typed size that matches no preset belongs to "Other game"
+  customGB = !DL.some(d => d[1] === calcGB);
   renderCalc();
 });
 $('#calcGb').addEventListener('change', () => track('download_calculator_used', { input_method: 'custom_size', game_size_gb: calcGB }));
