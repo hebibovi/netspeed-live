@@ -244,6 +244,8 @@
   }
 
   select.value = lang;
+  // Footer language links are plain <a> tags so search engines can follow them; remember the choice too.
+  document.querySelectorAll('a[data-lang]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem(KEY, a.dataset.lang); } catch {} }));
   select.addEventListener('change', () => {
     const next = PATHS[select.value] ? select.value : 'az';
     try { localStorage.setItem(KEY, next); } catch {}
