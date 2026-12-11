@@ -1,5 +1,5 @@
 :root{--bg:#080d18;--panel:#101a2b;--panel2:#0c1626;--line:#1f3046;--text:#eef5ff;--muted:#8da0b9;--green:#46e0b1;--blue:#64b8ff;--purple:#b59bff;--orange:#ffbd75;--pink:#ff8eb3;--needle:#e9f5ff;--calc:#0e2522;--ink:#46e0b1;--tick:#91a8c1;color-scheme:dark}
-html[data-theme=light]{--bg:#f3f6fa;--panel:#fff;--panel2:#eef3f8;--line:#dbe3ec;--text:#0e1a2b;--muted:#5b6b80;--needle:#1d3349;--calc:#e3f7f0;--ink:#0b8a68;--blue:#1f7fd1;--purple:#7a5ad6;--orange:#c97a1c;--pink:#d6406f;--tick:#7b8ea6;color-scheme:light}
+html[data-theme=light]{--bg:#f3f6fa;--panel:#fff;--panel2:#eef3f8;--line:#dbe3ec;--text:#0e1a2b;--muted:#5b6b80;--needle:#1d3349;--calc:#e3f7f0;--ink:#087a5c;--blue:#1f7fd1;--purple:#7a5ad6;--orange:#c97a1c;--pink:#d6406f;--tick:#7b8ea6;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 .w{max-width:1080px;margin:0 auto;padding:0 22px}
@@ -8,7 +8,7 @@ button{font:inherit;cursor:pointer}
 
 /* Header */
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px;letter-spacing:-.02em}.brand img{width:40px;height:40px}.brand span{color:var(--green)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px;letter-spacing:-.02em}.brand img{width:40px;height:40px}.brand span{color:var(--ink)}
 .tools{display:flex;align-items:center;gap:8px}
 .lang,.theme{font:inherit;font-size:14px;font-weight:700;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;height:38px}
 .lang{-webkit-appearance:none;appearance:none;padding:0 30px 0 12px;cursor:pointer;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238da0b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center/10px 7px}
