@@ -52,7 +52,7 @@ for (const lang of ['ru', 'en']) {
   s = s.replace(/(<(\w+)\b[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(<\/\2>)/g, (m, open, tag, key, text, close) => d[key] != null ? open + esc(d[key]) + close : m);
   s = s.replace(/(data-tp="(\w+)" placeholder=")[^"]*/g, (m, a, key) => d[key] != null ? a + attr(d[key]) : m);
   s = s.replace(/(<span id="themeText">)[^<]*/, `$1${esc(d.light)}`);
-  const alt = { ru: 'Логотип NetSpeed со спидометром и надписью “Internet Speed Test &amp; Gaming Ping Analyzer”', en: 'NetSpeed speedometer logo with the text “Internet Speed Test &amp; Gaming Ping Analyzer”' }[lang];
+  const alt = { ru: 'Логотип NetSpeed со спидометром и надписью “Internet speed test”', en: 'NetSpeed speedometer logo with the text “Internet speed test”' }[lang];
   s = s.replace(/(<meta (?:property="og:image:alt"|name="twitter:image:alt") content=")[^"]*/g, `$1${alt}`);
 
   mkdirSync(lang, { recursive: true });

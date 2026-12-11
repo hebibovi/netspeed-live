@@ -8,7 +8,7 @@ button{font:inherit;cursor:pointer}
 
 /* Header */
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px;letter-spacing:-.02em}.brand img{width:40px;height:40px}.brand span{color:var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:23px;letter-spacing:-.02em}.brand .logo{width:40px;height:40px;flex:none;color:var(--needle)}.logo-track{stroke:#23354b}[data-theme=light] .logo-track{stroke:#cfd8e3}.brand span{color:var(--ink)}
 .tools{display:flex;align-items:center;gap:8px}
 .lang,.theme{font:inherit;font-size:14px;font-weight:700;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;height:38px}
 .lang{-webkit-appearance:none;appearance:none;padding:0 30px 0 12px;cursor:pointer;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238da0b9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center/10px 7px}
