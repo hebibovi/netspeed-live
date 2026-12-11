@@ -1,597 +1,292 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const trackEvent = (name, params = {}) => {
-    if (typeof window.gtag === 'function') window.gtag('event', name, params);
-  };
+  const { t, onChange } = window.NS_I18N;
+  const track = (name, params = {}) => { if (typeof window.gtag === 'function') window.gtag('event', name, params); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = v => v == null || !isFinite(v) ? '—' : v === 0 ? '0' : v >= 100 ? v.toFixed(0) : v.toFixed(1);
+  const num = fn => { try { const v = fn(); return typeof v === 'number' && Number.isFinite(v) ? v : null; } catch { return null; } };
   const HISTORY_KEY = 'netspeed-history-v1';
   const THEME_KEY = 'netspeed-theme-v1';
-  let engine = null;
+
+  // Speed Test library: self-hosted @cloudflare/speedtest 1.17.0, preloaded when idle
+  // so the test starts instantly on click.
+  const SPEEDTEST_URL = new URL('assets/vendor/speedtest-1.17.0.js', document.baseURI).href;
+  let libPromise = null;
+  const loadLib = () => (libPromise ||= import(SPEEDTEST_URL).catch(e => { libPromise = null; throw e; }));
+  const idle = fn => (window.requestIdleCallback || setTimeout)(fn);
+  if (document.readyState === 'complete') idle(() => loadLib().catch(() => {}));
+  else window.addEventListener('load', () => idle(() => loadLib().catch(() => {})), { once: true });
+
+  // Speedometer: the original ring with printed numbers. Every printed number gets an
+  // equal slice of the arc; inside a slice the value moves linearly.
+  const A0 = -140, A1 = 140, TK = [0, 5, 10, 25, 50, 100, 250, 500, 1000];
+  const frac = v => {
+    if (!(v > 0)) return 0;
+    if (v >= 1000) return 1;
+    let i = 1;
+    while (v > TK[i]) i++;
+    return (i - 1 + (v - TK[i - 1]) / (TK[i] - TK[i - 1])) / (TK.length - 1);
+  };
+  (() => {
+    let s = '';
+    for (const v of TK) {
+      const a = (A0 + (A1 - A0) * frac(v)) * Math.PI / 180;
+      s += `<text class="tk" x="${(150 + 112 * Math.sin(a)).toFixed(1)}" y="${(154 - 112 * Math.cos(a)).toFixed(1)}">${v}</text>`;
+    }
+    s += `<line class="nd" id="nd" x1="150" y1="150" x2="150" y2="58" style="transform:rotate(${A0}deg)"/><circle class="hub" cx="150" cy="150" r="10"/><text class="ph" id="ph" x="150" y="226">Mbps</text>`;
+    $('dial').innerHTML = s;
+  })();
+  const needle = v => { $('nd').style.transform = `rotate(${A0 + (A1 - A0) * frac(v)}deg)`; };
+
+  // Last finished test on this page: null before any, { failed } on failure.
+  let last = null;
+  let phase = null; // latency | download | upload while running
   let running = false;
 
-  // Load the Speed Test library ahead of time so the test starts instantly on click.
-  // Self-hosted copy of @cloudflare/speedtest 1.17.0 (MIT, from npm) so the test
-  // does not depend on a third-party CDN being reachable.
-  const SPEEDTEST_URL = new URL('assets/vendor/speedtest-1.17.0.js', document.baseURI).href;
-  let speedTestModulePromise = null;
-  function loadSpeedTestModule() {
-    if (!speedTestModulePromise) {
-      speedTestModulePromise = import(SPEEDTEST_URL).catch(error => {
-        speedTestModulePromise = null; // allow a retry on click
-        throw error;
-      });
-    }
-    return speedTestModulePromise;
-  }
-  function preloadSpeedTestModule() {
-    loadSpeedTestModule().catch(() => {});
-  }
-  if (document.readyState === 'complete') {
-    (window.requestIdleCallback || setTimeout)(preloadSpeedTestModule);
-  } else {
-    window.addEventListener('load', () => (window.requestIdleCallback || setTimeout)(preloadSpeedTestModule), { once: true });
-  }
-  let testTimer = null;
-  let finishHandled = false;
+  const ACTS = [
+    ['a1', d => d >= 25],
+    ['a2', (d, u) => d >= 5 && u >= 3],
+    ['a3', (d, u, p) => p <= 60],
+    ['a4', d => d >= 100],
+    ['a5', d => d >= 50]
+  ];
+  // Typical route ping from Azerbaijan to each game's nearest server region.
+  const GAMES = [
+    ['Counter-Strike 2', 'Vienna', 50], ['Valorant', 'Istanbul', 40], ['League of Legends', 'Istanbul', 45],
+    ['Call of Duty / Warzone', 'Bahrain', 55], ['Dota 2', 'Dubai', 50], ['Apex Legends', 'Bahrain', 55]
+  ];
+  const li = (state, title, sub, verdict) => `<li class="${state}"><div>${esc(title)}<small>${esc(sub)}</small></div><em>${esc(verdict)}</em></li>`;
+  const gamePing = (ref, p, j) => Math.round(ref + Math.max(0, p - 10) + (j || 0));
+  const ok = () => last && !last.failed;
 
-  function readHistory() {
-    try {
-      const value = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-      return Array.isArray(value) ? value : [];
-    } catch {
-      return [];
-    }
+  function renderLists() {
+    const r = ok() ? last : null;
+    $('actsLead').textContent = t(r ? 'acts_after' : 'acts_before');
+    $('acts').innerHTML = ACTS.map(([k, pass]) => {
+      const st = !r ? '' : pass(r.down, r.up ?? 0, r.ping ?? 999) ? 'ok' : 'no';
+      return li(st, t(k), t(k + 's'), st ? t(st) : '');
+    }).join('');
+    $('games').innerHTML = GAMES.map(([g, city, ref]) => {
+      const e = r && r.ping != null ? gamePing(ref, r.ping, r.jitter) : null;
+      const st = e == null ? '' : e <= 60 ? 'ok' : e <= 100 ? 'mid' : 'no';
+      return li(st, g, t('server', { c: t(city) }), e == null ? '— ms' : `${e} ms${t('g_' + st)}`);
+    }).join('');
   }
 
+  function calc() {
+    const gb = Number($('gameSize').value), T = $('calcT'), N = $('calcN');
+    if (!ok() || !(gb > 0)) { T.textContent = '—'; T.className = 'wait'; N.textContent = t(ok() ? 'c_bad' : 'c_wait'); return; }
+    const s = gb * 8000 / (last.down * 0.9), h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60);
+    T.className = '';
+    T.textContent = h ? t('c_hm', { h, m }) : m ? t('c_m', { m }) : t('c_lt');
+    N.textContent = t('c_note', { d: fmt(last.down) });
+  }
+  $('gameSelect').addEventListener('change', () => {
+    const v = $('gameSelect').value;
+    if (v === 'custom') { $('gameSize').value = ''; $('gameSize').focus(); } else $('gameSize').value = v;
+    calc();
+    if (v !== 'custom') track('download_calculator_used', { input_method: 'preset', game_size_gb: Number(v) });
+  });
+  // Typing a size that differs from the chosen game switches the list to "Other".
+  $('gameSize').addEventListener('input', () => {
+    if ($('gameSelect').value !== 'custom' && $('gameSize').value !== $('gameSelect').value) $('gameSelect').value = 'custom';
+    calc();
+  });
+  $('gameSize').addEventListener('change', () => track('download_calculator_used', { input_method: 'custom_size', game_size_gb: Number($('gameSize').value) || undefined }));
+
+  // History
+  const readHistory = () => { try { const v = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  function dayLabel(item) {
+    if (!item.ts) return item.date || '';
+    const d = new Date(item.ts), now = new Date();
+    const k = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+    const loc = { az: 'az-AZ', ru: 'ru-RU', en: 'en-GB' }[window.NS_I18N.lang];
+    const day = k === 0 ? t('today') : k === 1 ? t('yesterday') : d.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+    return `${day} ${item.date || ''}`;
+  }
   function renderHistory() {
-    const items = readHistory();
-    const root = $('history');
-    root.replaceChildren();
-
-    if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'note';
-      empty.textContent = 'Hələ ölçmə aparılmayıb.';
-      root.appendChild(empty);
-      return;
-    }
-
-    items.slice(0, 5).forEach(item => {
-      const row = document.createElement('div');
-      row.className = 'historyitem';
-
-      const speed = document.createElement('strong');
-      speed.textContent = `${item.down} ↓ / ${item.up} ↑ Mbps`;
-
-      const ping = document.createElement('span');
-      ping.textContent = `${item.ping} ms`;
-
-      const date = document.createElement('span');
-      date.textContent = item.date;
-
-      row.append(speed, ping, date);
-      root.appendChild(row);
-    });
+    const items = readHistory().slice(0, 5);
+    $('hist').innerHTML = items.map(i => `<li><time>${esc(dayLabel(i))}</time><b>${Math.round(Number(i.down) || 0)} Mbps</b><span>ping ${esc(i.ping)}</span></li>`).join('');
+    $('histNote').textContent = t(items.length ? 'hist_note' : 'hist_empty');
+    $('clear').hidden = !items.length;
   }
+  $('clear').addEventListener('click', () => { try { localStorage.removeItem(HISTORY_KEY); } catch {} renderHistory(); });
 
+  // Theme
   function applyTheme(theme) {
-    const selected = theme === 'light' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = selected;
-    const light = selected === 'light';
+    const light = theme === 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
     $('themeIcon').textContent = light ? '☾' : '☀';
-    $('themeText').textContent = light ? 'Qaranlıq rejim' : 'İşıqlı rejim';
-    $('themeToggle').setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f3f7fb' : '#080d18');
+    $('themeText').textContent = t(light ? 'dark' : 'light');
+    $('themeToggle').setAttribute('aria-label', t(light ? 'to_dark' : 'to_light'));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f3f6fa' : '#080d18');
   }
-
-  function setMetric(id, value, digits = 1) {
-    const units = { download: 'Mbps', upload: 'Mbps', ping: 'ms', jitter: 'ms', loss: '%' };
-    const number = Number.isFinite(value) ? value.toFixed(digits) : '—';
-    $(id).replaceChildren(document.createTextNode(number));
-    const small = document.createElement('small');
-    small.textContent = units[id] || '';
-    $(id).appendChild(small);
-    $(id).classList.toggle('has-value', Number.isFinite(value));
-  }
-
-  // Plain-language verdict shown after a test, so users know whether the numbers are good.
-  function showVerdict(down, ping) {
-    const el = $('verdict');
-    if (!el) return;
-    if (down === null) { el.hidden = true; return; }
-    const p = ping === null ? 0 : ping;
-    let tone, text;
-    if (down >= 100 && p <= 40) {
-      tone = 'good'; text = 'Əla bağlantı — 4K video, onlayn oyunlar və böyük yükləmələr üçün tam uyğundur.';
-    } else if (down >= 25 && p <= 70) {
-      tone = 'good'; text = 'Yaxşı bağlantı — HD video, video zənglər və onlayn oyunlar üçün kifayətdir.';
-    } else if (down >= 10) {
-      tone = 'mid'; text = 'Orta bağlantı — gündəlik istifadə üçün yetərlidir, oyunlarda gecikmə hiss oluna bilər.';
-    } else {
-      tone = 'bad'; text = 'Zəif bağlantı — video və onlayn oyunlarda problemlər ola bilər.';
-    }
-    el.className = 'verdict ' + tone;
-    el.textContent = text;
-    el.hidden = false;
-  }
-  function hideVerdict() {
-    const el = $('verdict');
-    if (el) el.hidden = true;
-  }
-
-  function setStatus(phase, headline, description) {
-    $('phase').textContent = '● ' + phase;
-    $('headline').textContent = headline;
-    $('description').textContent = description;
-  }
-
-  function resetMetrics() {
-    ['download', 'upload', 'ping', 'jitter', 'loss'].forEach(id => setMetric(id, null));
-  }
-
-  function setProgress(value) {
-    const bar = $('testProgressFill');
-    if (bar) bar.style.width = `${Math.max(0, Math.min(100, value))}%`;
-  }
-
-  // Theme and history controls work independently of the speed-test library.
-  let initialTheme = 'dark';
-  try { initialTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch {}
-  applyTheme(initialTheme);
-
+  let theme = 'dark';
+  try { theme = localStorage.getItem(THEME_KEY) || 'dark'; } catch {}
+  applyTheme(theme);
   $('themeToggle').addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch {}
   });
 
-  $('clear').addEventListener('click', () => {
-    try { localStorage.removeItem(HISTORY_KEY); } catch {}
-    renderHistory();
-  });
-
-  renderHistory();
-
-  const ipProviders = [
-    {
-      url: 'https://ipwho.is/',
-      parse: d => {
-        if (d.success === false) throw new Error('ipwho.is failed');
-        return { ip: d.ip, country: d.country, city: d.city, isp: d.connection?.isp || d.connection?.org };
-      }
-    },
-    {
-      url: 'https://ipinfo.io/json',
-      parse: d => {
+  // Connection details
+  let conn = null; // null while loading, false on failure
+  function renderConn() {
+    const el = $('conn');
+    if (conn === null) { el.textContent = t('conn_load'); return; }
+    if (conn === false) { el.textContent = t('conn_fail'); return; }
+    el.innerHTML = esc(t('conn', { isp: '\u0001', place: '\u0002' }))
+      .replace('\u0001', `<b>${esc(conn.isp || t('conn_isp'))}</b>`)
+      .replace('\u0002', `<b>${esc(conn.place || '—')}</b>`) + `<span>${esc(t('conn_ip', { ip: conn.ip || '—' }))}</span>`;
+  }
+  const fetchJson = (url, ms) => {
+    const c = new AbortController(), timer = setTimeout(() => c.abort(), ms);
+    return fetch(url, { signal: c.signal }).then(r => r.json()).finally(() => clearTimeout(timer));
+  };
+  (async () => {
+    const providers = [
+      ['https://ipwho.is/', d => { if (d.success === false) throw new Error('ipwho.is failed'); return { ip: d.ip, isp: d.connection?.isp || d.connection?.org, city: d.city, country: d.country }; }],
+      ['https://ipinfo.io/json', d => {
         let country = d.country;
         try { country = new Intl.DisplayNames(['en'], { type: 'region' }).of(d.country) || d.country; } catch {}
-        return { ip: d.ip, country, city: d.city, isp: (d.org || '').replace(/^AS\d+\s+/, '') };
-      }
-    }
-  ];
-
-  const fetchWithTimeout = (url, ms) => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), ms);
-    return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
-  };
-
-  const lookupIp = async () => {
-    for (const provider of ipProviders) {
+        return { ip: d.ip, isp: (d.org || '').replace(/^AS\d+\s+/, ''), city: d.city, country };
+      }]
+    ];
+    for (const [url, parse] of providers) {
       try {
-        const response = await fetchWithTimeout(provider.url, 6000);
-        if (!response.ok) throw new Error('IP lookup failed');
-        const info = provider.parse(await response.json());
-        if (info.ip) return info;
+        const d = parse(await fetchJson(url, 6000));
+        conn = { ip: d.ip, isp: d.isp, place: [d.city, d.country].filter(Boolean).join(', ') };
+        renderConn();
+        return;
       } catch {}
     }
-    throw new Error('All IP lookups failed');
+    conn = false;
+    renderConn();
+  })();
+
+  // Result text
+  const verdict = d => d >= 100 ? 1 : d >= 25 ? 2 : d >= 10 ? 3 : 4;
+  function renderResult() {
+    if (running) {
+      $('lbl').textContent = phase ? t('m_' + phase) : '';
+      $('sub').textContent = t('wait');
+      $('go').textContent = t('running');
+      return;
+    }
+    $('go').textContent = t(last ? 'again' : 'go');
+    if (!last) { $('lbl').textContent = ''; $('say').textContent = ''; $('sub').textContent = t('hint'); return; }
+    if (last.failed) { $('lbl').textContent = ''; $('say').textContent = t('fail_a'); $('sub').textContent = t(last.failed); return; }
+    const v = verdict(last.down);
+    $('lbl').textContent = t('lbl_down');
+    $('say').textContent = t(`v${v}a`);
+    $('sub').textContent = t(`v${v}b`) + (Math.abs(last.diff) >= 10 ? t(last.diff > 0 ? 'faster' : 'slower', { p: Math.abs(last.diff) }) : '');
+  }
+  const setSteps = state => {
+    const order = ['latency', 'download', 'upload'], k = order.indexOf(phase);
+    document.querySelectorAll('#steps li').forEach(l => {
+      const i = order.indexOf(l.dataset.p);
+      l.className = state === 'done' ? 'done' : state === 'idle' ? '' : i < k ? 'done' : i === k ? 'on' : '';
+    });
   };
 
-  lookupIp()
-    .then(info => {
-      $('ip').textContent = info.ip || '—';
-      $('place').textContent = [info.country, info.city].filter(Boolean).join(' / ') || '—';
-      $('isp').textContent = info.isp || '—';
-    })
-    .catch(() => {
-      $('ip').textContent = 'Əlçatan deyil';
-      $('place').textContent = '—';
-      $('isp').textContent = 'Məlumat yoxdur';
+  // Speed test
+  $('go').addEventListener('click', async () => {
+    if (running) return;
+    running = true; phase = 'latency';
+    const go = $('go');
+    go.disabled = true; go.classList.remove('ghost');
+    $('say').textContent = '';
+    $('n').textContent = '0'; $('n').className = ''; needle(0);
+    setSteps('run'); renderResult();
+    track('speed_test_started', { method: 'manual' });
+
+    let Lib;
+    try { Lib = (await loadLib()).default; if (typeof Lib !== 'function') throw new Error('bad module'); }
+    catch { running = false; phase = null; go.disabled = false; last = { failed: 'lib_fail' }; setSteps('idle'); renderResult(); return; }
+
+    const engine = new Lib({
+      autoStart: false,
+      // Short adaptive profile: fewer samples and smaller maximum transfers.
+      measurements: [
+        { type: 'latency', numPackets: 1 },
+        { type: 'download', bytes: 1e5, count: 1, bypassMinDuration: true },
+        { type: 'latency', numPackets: 8 },
+        { type: 'download', bytes: 1e6, count: 3 },
+        { type: 'upload', bytes: 1e6, count: 3 },
+        { type: 'download', bytes: 1e7, count: 2 },
+        { type: 'upload', bytes: 1e7, count: 2 }
+      ],
+      measureDownloadLoadedLatency: false,
+      measureUploadLoadedLatency: false,
+      bandwidthFinishRequestDuration: 600,
+      abortTestDuration: 25000
     });
 
-  // --- Speedometer readout -------------------------------------------------
-  const GAUGE_MIN_DEG = -140, GAUGE_MAX_DEG = 140;
-  function gaugeAngle(value, max) {
-    if (!(value > 0)) return GAUGE_MIN_DEG;
-    const frac = Math.min(1, Math.log10(1 + value) / Math.log10(1 + max));
-    return GAUGE_MIN_DEG + (GAUGE_MAX_DEG - GAUGE_MIN_DEG) * frac;
-  }
-  function formatDial(value) {
-    if (value === null || !Number.isFinite(value)) return '—';
-    if (value === 0) return '0';
-    if (value >= 100) return value.toFixed(0);
-    if (value >= 10) return value.toFixed(1);
-    return value.toFixed(2);
-  }
-  function setDial(label, value, unit, max = 1000) {
-    $('dialLabel').textContent = label;
-    $('dialNum').textContent = formatDial(value);
-    $('dialUnit').textContent = unit;
-    const needle = $('gaugeNeedle');
-    if (needle) needle.style.transform = `rotate(${gaugeAngle(value, max)}deg)`;
-  }
-  function setStartLabel(text) {
-    $('startLabel').textContent = text;
-  }
-
-  $('start').addEventListener('click', async () => {
-    if (running || (engine && engine.isRunning)) return;
-
-    trackEvent('speed_test_started', { method: 'manual' });
-    running = true;
-    finishHandled = false;
-    if (testTimer) clearTimeout(testTimer);
-    testTimer = setTimeout(() => {
-      if (finishHandled) return;
-      finishHandled = true;
-      try { engine?.pause?.(); } catch {}
-      running = false;
-      $('error').textContent = 'Ölçmə vaxt limiti keçdi. İnternet bağlantısını yoxlayıb yenidən cəhd edin.';
-      setProgress(0);
-      setDial('TEST ALINMADI', null, 'Mbps');
-      document.querySelector('.dial').classList.remove('is-running');
-      setStatus('Ölçmə vaxtı bitdi', 'Test tamamlanmadı', 'Bağlantını yoxlayın və testi yenidən başladın.');
-      $('start').disabled = false;
-      setStartLabel('Yenidən cəhd et');
-    }, 65000);
-    $('error').textContent = '';
-    setProgress(5);
-    hideVerdict();
-    resetMetrics();
-    renderGaming();
-    syncMeasuredSpeed();
-    calculateDownloadTime();
-    $('start').disabled = true;
-    setStartLabel('Test icra olunur…');
-    setDial('PING', 0, 'ms', 300);
-    document.querySelector('.dial').classList.add('is-running');
-    setStatus('Serverə qoşuluruq…', 'Bağlantı yoxlanılır', 'Test bitənədək səhifəni açıq saxlayın.');
-
-    try {
-      const module = await loadSpeedTestModule();
-      const SpeedTest = module.default;
-      if (typeof SpeedTest !== 'function') {
-        throw new Error('Speed Test kitabxanası düzgün yüklənmədi.');
+    const tick = () => {
+      const r = engine.results;
+      if (!r) return;
+      if (phase === 'download') {
+        const b = num(() => r.getDownloadBandwidth());
+        if (b != null) { $('n').textContent = fmt(b / 1e6); $('n').className = ''; needle(b / 1e6); $('ph').textContent = t('ph_down'); }
+      } else if (phase === 'upload') {
+        const b = num(() => r.getUploadBandwidth());
+        if (b != null) { $('n').textContent = fmt(b / 1e6); $('n').className = 'up'; $('up').textContent = fmt(b / 1e6); needle(b / 1e6); $('ph').textContent = t('ph_up'); }
+      } else {
+        const p = num(() => r.getUnloadedLatency());
+        if (p != null) { $('ping').textContent = p.toFixed(0); needle(p); $('ph').textContent = t('ph_ping'); }
       }
-
-      engine = new SpeedTest({
-        autoStart: false,
-        // Short adaptive profile: fewer samples and smaller maximum transfers.
-        measurements: [
-          { type: 'latency', numPackets: 1 },
-          { type: 'download', bytes: 1e5, count: 1, bypassMinDuration: true },
-          { type: 'latency', numPackets: 8 },
-          { type: 'download', bytes: 1e6, count: 3 },
-          { type: 'upload', bytes: 1e6, count: 3 },
-          { type: 'download', bytes: 1e7, count: 2 },
-          { type: 'upload', bytes: 1e7, count: 2 }
-        ],
-        measureDownloadLoadedLatency: false,
-        measureUploadLoadedLatency: false,
-        bandwidthFinishRequestDuration: 600,
-        abortTestDuration: 25000
-      });
-      engine.onResultsChange = ({ type }) => {
-        const labels = {
-          latency: 'Ping ölçülür…',
-          download: 'Download ölçülür…',
-          upload: 'Upload ölçülür…',
-          packetLoss: 'Packet loss yoxlanılır…'
-        };
-        const progress = { latency: 20, download: 48, upload: 78, packetLoss: 90 };
-        $('phase').textContent = '● ' + (labels[type] || 'Nəticələr hesablanır…');
-        liveType = type;
-        updateLiveDial(type);
-        setProgress(progress[type] || 35);
-      };
-
-      let liveType = 'latency';
-      const livePoll = setInterval(() => {
-        if (!running || finishHandled) { clearInterval(livePoll); return; }
-        updateLiveDial(liveType);
-      }, 250);
-      function updateLiveDial(type) {
-        const results = engine && engine.results;
-        if (!results) return;
-        const safe = fn => { try { const v = fn(); return typeof v === 'number' && Number.isFinite(v) ? v : null; } catch { return null; } };
-        if (type === 'download') {
-          const bps = safe(() => results.getDownloadBandwidth());
-          if (bps !== null) setDial('YÜKLƏMƏ', bps / 1e6, 'Mbps');
-        } else if (type === 'upload') {
-          const bps = safe(() => results.getUploadBandwidth());
-          if (bps !== null) setDial('GÖNDƏRMƏ', bps / 1e6, 'Mbps');
-        } else if (type === 'latency') {
-          const ms = safe(() => results.getUnloadedLatency());
-          if (ms !== null) setDial('PING', ms, 'ms', 300);
-        }
-      }
-
-      engine.onError = (error, status) => {
-        console.warn('NetSpeed measurement warning:', error, status);
-      };
-
-      engine.onFinish = results => {
-        if (finishHandled) return;
-        finishHandled = true;
-        if (testTimer) clearTimeout(testTimer);
-        testTimer = null;
-        const read = getter => {
-          try {
-            const value = getter();
-            return typeof value === 'number' && Number.isFinite(value) ? value : null;
-          } catch {
-            return null;
-          }
-        };
-
-        const downBps = read(() => results.getDownloadBandwidth());
-        const upBps = read(() => results.getUploadBandwidth());
-        const ping = read(() => results.getUnloadedLatency());
-        const jitter = read(() => results.getUnloadedJitter());
-        const packetLoss = read(() => results.getPacketLoss());
-
-        const down = downBps === null ? null : downBps / 1e6;
-        const up = upBps === null ? null : upBps / 1e6;
-        const lossPercent = packetLoss === null ? null : packetLoss * 100;
-
-        setMetric('download', down, 2);
-        syncMeasuredSpeed();
-        setMetric('upload', up, 2);
-        setMetric('ping', ping, 1);
-        setMetric('jitter', jitter, 1);
-        setMetric('loss', lossPercent, 2);
-        renderGaming();
-        calculateDownloadTime();
-
-        const hasCoreResult = down !== null || up !== null || ping !== null;
-        setProgress(hasCoreResult ? 100 : 0);
-        if (!hasCoreResult) {
-          $('error').textContent = 'Serverdən ölçmə nəticəsi alınmadı. Bir qədər sonra yenidən cəhd edin.';
-          setDial('TEST ALINMADI', null, 'Mbps');
-          setStatus('Nəticə alınmadı', 'Ölçmə uğursuz oldu', 'Server cavab vermədi və ya ölçmə bloklandı.');
-        } else {
-          if (down !== null) setDial('YÜKLƏMƏ', down, 'Mbps');
-          else if (up !== null) setDial('GÖNDƏRMƏ', up, 'Mbps');
-          else setDial('PING', ping, 'ms', 300);
-          setStatus('Test tamamlandı', 'Ölçmə bitdi', 'Nəticələr bu brauzerdə tarixçəyə əlavə edildi.');
-          showVerdict(down, ping);
-        }
-        document.querySelector('.dial').classList.remove('is-running');
-        $('start').disabled = false;
-        setStartLabel('Testi yenidən başlat');
-        running = false;
-
-        if (hasCoreResult) {
-          trackEvent('speed_test_completed', {
-            download_mbps: down === null ? undefined : Math.round(down * 100) / 100,
-            upload_mbps: up === null ? undefined : Math.round(up * 100) / 100,
-            ping_ms: ping === null ? undefined : Math.round(ping * 10) / 10,
-            jitter_ms: jitter === null ? undefined : Math.round(jitter * 10) / 10
-          });
-          trackEvent('game_ping_checked', { measured_ping_ms: ping === null ? undefined : Math.round(ping * 10) / 10, games_compared: gameServerReferences.length });
-          const items = readHistory();
-          items.unshift({
-            down: down === null ? '—' : down.toFixed(1),
-            up: up === null ? '—' : up.toFixed(1),
-            ping: ping === null ? '—' : ping.toFixed(0),
-            date: new Date().toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' })
-          });
-          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 12))); } catch {}
-          renderHistory();
-        }
-      };
-
-      engine.play();
-    } catch (error) {
-      console.error('NetSpeed failed to start:', error);
-      if (finishHandled) return;
-      finishHandled = true;
-      if (testTimer) clearTimeout(testTimer);
-      testTimer = null;
-      $('error').textContent = 'Speed Test kitabxanası yüklənmədi və ya bağlantı bloklandı. İnterneti yoxlayın və səhifəni yeniləyin.';
-      setProgress(0);
-      setDial('TEST ALINMADI', null, 'Mbps');
-      document.querySelector('.dial').classList.remove('is-running');
-      setStatus('Xəta baş verdi', 'Test başlatmaq mümkün olmadı', 'İnternet bağlantısını yoxlayıb yenidən cəhd edin.');
-      $('start').disabled = false;
-      setStartLabel('Yenidən cəhd et');
-      running = false;
-    }
-  });
-
-  // Sync the measured Download metric into the game download calculator.
-  function syncMeasuredSpeed() {
-    const input = $('downloadSpeed');
-    const metric = $('download');
-    if (!input || !metric) return null;
-
-    const raw = metric.childNodes[0]?.textContent?.trim() || '';
-    const speed = raw && raw !== '—' ? Number(raw) : NaN;
-
-    if (Number.isFinite(speed) && speed > 0) {
-      input.value = speed.toFixed(2);
-      input.dataset.source = 'speed-test';
-      $('speedSource').textContent = `Avtomatik mənbə: son Speed Test nəticəsi — ${speed.toFixed(2)} Mbps`;
-      return speed;
-    }
-
-    input.value = '';
-    input.dataset.source = '';
-    $('speedSource').textContent = 'Download sürəti son Speed Test nəticəsindən avtomatik götürüləcək.';
-    return null;
-  }
-
-  // Estimate download duration using decimal GB and Mbps (1 byte = 8 bits).
-  function calculateDownloadTime() {
-    const speed = syncMeasuredSpeed();
-    const size = Number($('gameSize')?.value);
-    const output = $('downloadTime');
-    const detail = $('downloadDetail');
-
-    if (!output || !detail) return;
-
-    if (!Number.isFinite(size) || size <= 0) {
-      output.textContent = '—';
-      detail.textContent = 'Düzgün oyun ölçüsü daxil et.';
-      return;
-    }
-
-    if (!Number.isFinite(speed) || speed <= 0) {
-      output.textContent = '—';
-      detail.textContent = 'Download sürətini daxil et və hesabla.';
-      return;
-    }
-
-    // Apply the same fixed 90% practical efficiency assumption used by the calculator.
-    const seconds = (size * 8000) / (speed * 0.90);
-    if (!Number.isFinite(seconds) || seconds <= 0) {
-      output.textContent = '—';
-      detail.textContent = 'Hesablama mümkün olmadı.';
-      return;
-    }
-
-    const total = Math.round(seconds);
-    const days = Math.floor(total / 86400);
-    const hours = Math.floor((total % 86400) / 3600);
-    const minutes = Math.floor((total % 3600) / 60);
-    const secs = total % 60;
-    const parts = [];
-    if (days) parts.push(`${days} gün`);
-    if (hours) parts.push(`${hours} saat`);
-    if (minutes) parts.push(`${minutes} dəq`);
-    if (!days && !hours) parts.push(`${secs} san`);
-    output.textContent = parts.join(' ');
-    detail.textContent = `${size.toLocaleString('en-US')} GB · ${speed.toFixed(2)} Mbps Download · 90% effektivlik`;
-  }
-
-  // Nearest-server reference ping estimates for an Azerbaijan-based connection.
-  // The values are fixed reference points for comparison, not live server measurements.
-  const gameServerReferences = [
-    { id: 'CS2', server: 'Vienna', country: 'Austria', reference: 50 },
-    { id: 'Valorant', server: 'Istanbul', country: 'Türkiye', reference: 40 },
-    { id: 'LoL', server: 'Istanbul', country: 'Türkiye', reference: 45 },
-    { id: 'COD', server: 'Bahrain', country: 'Bahrain', reference: 55 },
-    { id: 'Dota2', server: 'Dubai', country: 'UAE', reference: 50 },
-    { id: 'Apex', server: 'Bahrain', country: 'Bahrain', reference: 55 }
-  ];
-
-  // Typical access latency already included in the route references above.
-  const LOCAL_BASELINE_MS = 10;
-
-  function readMetric(id) {
-    const raw = $(id)?.childNodes?.[0]?.textContent?.trim();
-    if (!raw || raw === '—') return null;
-    const value = Number(raw);
-    return Number.isFinite(value) && value >= 0 ? value : null;
-  }
-
-  function currentPing() {
-    return readMetric('ping');
-  }
-
-  function gamePingQuality(ms) {
-    if (ms <= 40) return { label: 'Əla', tone: 'good' };
-    if (ms <= 70) return { label: 'Yaxşı', tone: 'good' };
-    if (ms <= 100) return { label: 'Orta', tone: 'mid' };
-    return { label: 'Zəif', tone: 'bad' };
-  }
-
-  function renderGaming() {
-    const measured = currentPing();
-    const jitter = readMetric('jitter') || 0;
-    $('gamingPing').textContent = measured === null ? '— ms' : `${measured.toFixed(1)} ms`;
-    $('gamingSummary').textContent = measured === null
-      ? 'Əvvəlcə Speed Test et'
-      : 'Təxmini oyun ping-i = server marşrutu + bağlantı gecikməsi';
-
-    document.querySelectorAll('.game-card[data-game]').forEach(card => {
-      const ref = gameServerReferences.find(item => item.id === card.dataset.game);
-      if (!ref) return;
-
-      const result = card.querySelector('.ping-result');
-      const status = card.querySelector('.ping-status');
-      const genre = card.querySelector('.genre');
-      const meta = card.querySelector('.server-meta');
-
-      card.classList.remove('good', 'mid', 'bad');
-      genre.textContent = `Ən yaxın server: ${ref.server}, ${ref.country}`;
-      meta.textContent = `Server istinad ping-i: ${ref.reference} ms`;
-
-      if (measured === null) {
-        result.textContent = '— ms';
-        status.textContent = 'Speed Test nəticəsi gözlənilir';
-        card.classList.add('mid');
-        return;
-      }
-
-      // Estimated in-game ping: the route reference from Azerbaijan plus whatever
-      // extra latency this connection adds on top of a typical good local link.
-      const extra = Math.round(Math.max(0, measured - LOCAL_BASELINE_MS) + jitter);
-      const estimate = ref.reference + extra;
-      const quality = gamePingQuality(estimate);
-      result.textContent = `≈ ${estimate} ms`;
-      status.textContent = `${quality.label} · marşrut ${ref.reference} ms + bağlantı ${extra} ms`;
-      card.classList.add(quality.tone);
-    });
-  }
-
-  $('refreshGaming').addEventListener('click', () => {
-    renderGaming();
-    const ping = currentPing();
-    if (ping !== null) trackEvent('game_ping_checked', { measured_ping_ms: Math.round(ping * 10) / 10, games_compared: gameServerReferences.length, trigger: 'manual_refresh' });
-  });
-  $('gameSelect').addEventListener('change', () => {
-    if ($('gameSelect').value !== 'custom') {
-      $('gameSize').value = $('gameSelect').value;
-    } else {
-      $('gameSize').focus();
-    }
-    calculateDownloadTime();
-    trackEvent('download_calculator_used', { input_method: 'preset', game_size_gb: Number($('gameSize').value) || undefined });
-  });
-  $('gameSize').addEventListener('input', () => {
-    $('gameSelect').value = 'custom';
-    calculateDownloadTime();
-    trackEvent('download_calculator_used', { input_method: 'custom_size', game_size_gb: Number($('gameSize').value) || undefined });
-  });
-
-  syncMeasuredSpeed();
-  calculateDownloadTime();
-  renderGaming();
-
-  // Long footnotes are clamped to two lines with a toggle, so they don't crowd the page.
-  document.querySelectorAll('.fineprint:not(#speedSource)').forEach(note => {
-    if ((note.textContent || '').trim().length < 140) return;
-    note.classList.add('is-clamped');
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'more-toggle';
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.textContent = 'Ətraflı';
-    toggle.addEventListener('click', () => {
-      const open = note.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? 'Gizlət' : 'Ətraflı';
-    });
-    note.after(toggle);
-    // Only offer the toggle when the text is actually cut off at this width/language.
-    const sync = () => {
-      if (note.classList.contains('is-open')) { toggle.hidden = false; return; }
-      toggle.hidden = note.scrollHeight <= note.clientHeight + 2;
     };
-    sync();
-    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(note);
-    new MutationObserver(sync).observe(note, { childList: true, characterData: true, subtree: true });
+    let done = false;
+    const poll = setInterval(tick, 200);
+    // Safety net in case the library never reports back.
+    const guard = setTimeout(() => { try { engine.pause(); } catch {} finish(engine.results); }, 45000);
+    engine.onResultsChange = ({ type }) => {
+      if (['latency', 'download', 'upload'].includes(type) && type !== phase) { phase = type; setSteps('run'); renderResult(); }
+      tick();
+    };
+    engine.onError = () => finish(engine.results);
+    engine.onFinish = r => finish(r);
+
+    function finish(r) {
+      if (done) return;
+      done = true; clearInterval(poll); clearTimeout(guard);
+      running = false; phase = null;
+      go.disabled = false; go.classList.add('ghost');
+      const down = r ? num(() => r.getDownloadBandwidth()) : null;
+      const up = r ? num(() => r.getUploadBandwidth()) : null;
+      const ping = r ? num(() => r.getUnloadedLatency()) : null;
+      const jitter = r ? num(() => r.getUnloadedJitter()) : null;
+      $('ph').textContent = 'Mbps';
+      if (!down) {
+        last = { failed: 'fail_b' }; setSteps('idle'); needle(0); $('n').textContent = '0';
+        renderResult(); renderLists(); calc(); return;
+      }
+      const d = down / 1e6, u = up == null ? null : up / 1e6;
+      const items = readHistory();
+      const prev = Number(items[0]?.down) || 0;
+      last = { down: d, up: u, ping, jitter, diff: prev ? Math.round((d - prev) / prev * 100) : 0 };
+      $('n').textContent = fmt(d); $('n').className = ''; needle(d);
+      $('up').textContent = fmt(u); $('ping').textContent = ping == null ? '—' : ping.toFixed(0); $('jit').textContent = fmt(jitter);
+      setSteps('done'); renderResult(); renderLists(); calc();
+      items.unshift({
+        down: d.toFixed(1), up: u == null ? '—' : u.toFixed(1), ping: ping == null ? '—' : ping.toFixed(0),
+        date: new Date().toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' }), ts: Date.now()
+      });
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 12))); } catch {}
+      renderHistory();
+      track('speed_test_completed', {
+        download_mbps: Math.round(d * 100) / 100,
+        upload_mbps: u == null ? undefined : Math.round(u * 100) / 100,
+        ping_ms: ping == null ? undefined : Math.round(ping * 10) / 10,
+        jitter_ms: jitter == null ? undefined : Math.round(jitter * 10) / 10
+      });
+      if (ping != null) track('game_ping_checked', { measured_ping_ms: Math.round(ping * 10) / 10, games_compared: GAMES.length });
+    }
+    engine.play();
   });
 
+  function renderAll() { applyTheme(document.documentElement.dataset.theme); renderLists(); calc(); renderHistory(); renderConn(); renderResult(); }
+  onChange(renderAll);
+  renderAll();
 })();
