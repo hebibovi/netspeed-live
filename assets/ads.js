@@ -2,9 +2,8 @@
 // empty nothing is loaded and every ad slot stays hidden.
 // Open the page with ?adpreview to see where the slots sit (grey boxes, no real ads).
 (() => {
-  // Stays empty until the ad unit ids below exist, so no ad script loads before then.
-  const ADS_CLIENT = ''; // 'ca-pub-6411414150465660'
-  const ADS_SLOTS = { left: '', right: '', inline: '' }; // ad unit ids from AdSense
+  const ADS_CLIENT = 'ca-pub-6411414150465660';
+  const ADS_SLOTS = { left: '7728227333', right: '5102063997', inline: '2834993305' }; // NetSpeed sol / sag / orta
 
   const preview = new URLSearchParams(location.search).has('adpreview');
   if (!ADS_CLIENT && !preview) return;
@@ -42,6 +41,8 @@
       s.async = true;
       s.crossOrigin = 'anonymous';
       s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS_CLIENT);
+      // Blocked by an ad blocker or the network: drop the empty slots entirely.
+      s.onerror = () => slots.forEach(el => { el.hidden = true; });
       document.head.appendChild(s);
     }
     fill();

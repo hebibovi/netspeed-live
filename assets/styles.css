@@ -94,7 +94,10 @@ footer p{margin:0;max-width:60em}footer span{white-space:nowrap}
 .ad-rail{position:fixed;top:96px;width:160px;display:none}
 .ad-left{left:calc(50% - 540px - 196px)}.ad-right{right:calc(50% - 540px - 196px)}
 @media(min-width:1480px){.ad-rail:not([hidden]){display:block}}
-.ad-inline{margin-top:48px;min-height:100px;text-align:center}
+.ad-inline{margin-top:48px;text-align:center}
+/* The label shows only once Google actually fills the slot; unfilled slots collapse. */
+.ad:not(.preview):not(:has(ins[data-ad-status=filled])) .ad-label{visibility:hidden}
+.ad:has(ins[data-ad-status=unfilled]){display:none!important}
 .ad.preview ins{display:block!important;background:repeating-linear-gradient(45deg,var(--panel),var(--panel) 10px,var(--panel2) 10px,var(--panel2) 20px);border:1px dashed var(--line);border-radius:8px}
 .ad-inline.preview ins{height:250px}
 footer a{color:inherit}
