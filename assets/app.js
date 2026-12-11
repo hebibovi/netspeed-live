@@ -509,7 +509,7 @@ function renderGames() {
     const w = clamp(ms / 150, .02, 1) * 100;
     return '<li class="game rise" style="--d:' + (i + 2) + '"><span class="nm">' + esc(g) + '<span class="sv">' + esc(t('server', { c: t(city) })) + '</span></span>' +
       '<span class="track" aria-hidden="true"><b style="--w:' + w.toFixed(1) + '%;--d:' + i + '"></b></span>' +
-      '<span class="ms num">' + ms + '<small>ms</small></span><span class="st ' + s + '">' + glyph(s) + esc(t('gs_' + s)) + '</span></li>';
+      '<span class="ms num">≈' + ms + '<small>ms</small></span><span class="st ' + s + '">' + glyph(s) + esc(t('gs_' + s)) + '</span></li>';
   }).join('');
 }
 function renderChips() {
@@ -620,6 +620,23 @@ function finish() {
   sr.textContent = t('done_sr', { d: fmt1(R.down), u: fmt1(R.up), p: fmt0(R.ping), j: fmt1(R.jitter) });
   setTimeout(() => stDone.focus({ preventScroll: true }), 120);
 }
+
+/* ---------- share ---------- */
+$('#shareBtn').addEventListener('click', async () => {
+  const url = location.origin + location.pathname;
+  const text = t('share_txt', { d: fmt1(R.down), u: fmt1(R.up), p: fmt0(R.ping) });
+  let method = 'native';
+  try {
+    if (navigator.share) await navigator.share({ title: document.title, text, url });
+    else {
+      method = 'copy';
+      await navigator.clipboard.writeText(text + ' ' + url);
+      const lbl = $('#shareLbl'); lbl.textContent = t('copied');
+      setTimeout(() => { lbl.textContent = t('share'); }, 2000);
+    }
+    track('result_shared', { method });
+  } catch (e) { /* the visitor closed the share sheet */ }
+});
 
 /* ---------- reveal on scroll ---------- */
 let io = null;

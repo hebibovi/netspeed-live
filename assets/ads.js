@@ -3,7 +3,7 @@
 // Open the page with ?adpreview to see where the slots sit (grey boxes, no real ads).
 (() => {
   const ADS_CLIENT = 'ca-pub-6411414150465660';
-  const ADS_SLOTS = { left: '7728227333', right: '5102063997', inline: '2834993305' }; // NetSpeed sol / sag / orta
+  const ADS_SLOTS = { left: '7728227333', right: '5102063997', inline: '2834993305', inline2: '2834993305' }; // inline2 reuses the in-content unit between result sections // NetSpeed sol / sag / orta
 
   const preview = new URLSearchParams(location.search).has('adpreview');
   if (!ADS_CLIENT && !preview) return;
@@ -50,7 +50,8 @@
 
   const start = () => setTimeout(load, 1500);
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
-  window.addEventListener('netspeed:test', e => { if (!e.detail.running) load(); });
+  // The results section is revealed right after the test ends, so wait a moment for it to be visible.
+  window.addEventListener('netspeed:test', e => { if (!e.detail.running) setTimeout(load, 1500); });
   // A window widened later may now have room for the side rails.
   matchMedia('(min-width: 1700px)').addEventListener?.('change', () => { if (scriptLoaded) load(); });
 })();
