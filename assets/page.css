@@ -35,7 +35,7 @@ a:hover{text-decoration-color:currentColor}
 .top{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,4.4vw,64px);border-bottom:1px solid var(--rule)}
 .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:19px;letter-spacing:-.03em}
 .brand svg{width:28px;height:28px}
-.brand .stop1{stop-color:rgb(var(--c1))}.brand .stop2{stop-color:rgb(var(--c2))}
+.stop1{stop-color:rgb(var(--c1))}.stop2{stop-color:rgb(var(--c2))}
 .back{font-size:14px;color:var(--ink-2);text-decoration:none}
 .back:hover{color:var(--ink)}
 .doc{max-width:720px;margin:0 auto;padding:clamp(40px,7vh,80px) clamp(20px,4.4vw,32px) 96px}
