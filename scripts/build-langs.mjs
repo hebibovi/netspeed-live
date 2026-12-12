@@ -56,7 +56,8 @@ for (const lang of ['ru', 'en']) {
 
   s = fillText(s, d);
   s = s.replace('href="/privacy.html"', `href="${PATHS[lang]}privacy.html"`);
-  const alt = { ru: 'Логотип NetSpeed со спидометром и надписью “Internet speed test”', en: 'NetSpeed speedometer logo with the text “Internet speed test”' }[lang];
+  const alt = { ru: 'NetSpeed: надпись «Одно касание. Десять секунд.» и шкала скорости 92,7 Мбит/с', en: 'NetSpeed: “One tap. Ten seconds.” and a speed dial showing 92.7 Mbps' }[lang];
+  s = s.split('/assets/social/og-az.jpg').join(`/assets/social/og-${lang}.jpg`);
   s = s.replace(/(<meta (?:property="og:image:alt"|name="twitter:image:alt") content=")[^"]*/g, `$1${alt}`);
 
   mkdirSync(lang, { recursive: true });
