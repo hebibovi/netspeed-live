@@ -1,30 +1,23 @@
 <!doctype html>
-<html lang="az">
+<html lang="az" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Səhifə tapılmadı – NetSpeed</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta name="theme-color" content="#080d18">
-<style>
-  :root{color-scheme:dark;--bg:#080d18;--muted:#8da0b9;--green:#46e0b1;--text:#eaf2fc}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;padding:24px 16px;text-align:center}
-  img{width:72px;height:72px;margin-bottom:20px}
-  h1{font-size:28px;margin:0 0 8px;letter-spacing:-.5px}
-  p{color:var(--muted);margin:0 0 6px;font-size:15px}
-  a{display:inline-block;margin-top:22px;padding:13px 22px;border-radius:12px;background:linear-gradient(100deg,#49e2b2,#2bb9ba);color:#06221c;font-weight:700;text-decoration:none}
-  a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
-</style>
+<meta name="description" content="Axtarılan səhifə tapılmadı.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<meta name="theme-color" content="#06070b">
+<meta name="robots" content="noindex">
+<link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css?v=202612121080">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('netspeed-theme-v1')==='light'?'light':'dark'}catch(e){}</script>
 </head>
 <body>
-<main>
-  <img src="/favicon.svg" alt="" width="72" height="72">
-  <h1>Səhifə tapılmadı</h1>
-  <p>Axtardığın səhifə mövcud deyil və ya köçürülüb.</p>
-  <p>Page not found · Страница не найдена</p>
-  <a href="/">Sürət testinə qayıt</a>
-</main>
+<main class="nf"><div>
+<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop class="stop1" offset="0"/><stop class="stop2" offset="1"/></linearGradient></defs><path d="M84 54A34 34 0 0 1 71.86 80.05" fill="none" stroke="var(--rule-2)" stroke-width="10" stroke-linecap="round"/><path d="M28.14 80.05A34 34 0 1 1 84 54" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round"/><path d="M50 54L68.4 38.6" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="54" r="7.5" fill="url(#lg)"/></svg>
+<h1>Səhifə tapılmadı</h1>
+<p>Axtardığınız səhifə mövcud deyil və ya başqa ünvana köçürülüb.</p>
+<p class="alt" lang="ru">Страница не найдена · <span lang="en">Page not found</span></p>
+<a class="btn" href="/">Sürət testinə qayıt</a>
+</div></main>
 </body>
 </html>

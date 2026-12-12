@@ -55,6 +55,7 @@ for (const lang of ['ru', 'en']) {
   });
 
   s = fillText(s, d);
+  s = s.replace('href="/privacy.html"', `href="${PATHS[lang]}privacy.html"`);
   const alt = { ru: 'Логотип NetSpeed со спидометром и надписью “Internet speed test”', en: 'NetSpeed speedometer logo with the text “Internet speed test”' }[lang];
   s = s.replace(/(<meta (?:property="og:image:alt"|name="twitter:image:alt") content=")[^"]*/g, `$1${alt}`);
 
