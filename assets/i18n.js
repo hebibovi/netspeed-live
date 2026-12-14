@@ -220,7 +220,6 @@
     }
   };
   const KEY = 'netspeed-language-v1';
-  const select = document.getElementById('languageSelect');
   const listeners = [];
   // Each language has its own URL so search engines can index it: / (az), /ru/, /en/.
   // The page's <html lang> decides the language; the saved choice only redirects the root page.
@@ -243,11 +242,14 @@
     listeners.forEach(fn => fn(lang));
   }
 
-  select.value = lang;
-  select.addEventListener('change', () => {
-    const next = PATHS[select.value] ? select.value : 'az';
-    try { localStorage.setItem(KEY, next); } catch {}
-    if (next !== lang) location.href = PATHS[next] + location.search;
+  document.querySelectorAll('#languageSwitch a[data-lang]').forEach(a => {
+    const next = a.dataset.lang;
+    if (next === lang) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    a.addEventListener('click', e => {
+      try { localStorage.setItem(KEY, next); } catch {}
+      if (next === lang) { e.preventDefault(); return; }
+      if (location.search) { e.preventDefault(); location.href = PATHS[next] + location.search; }
+    });
   });
 
   window.NS_I18N = { t, get lang() { return lang; }, onChange: fn => listeners.push(fn), apply };

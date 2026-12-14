@@ -385,10 +385,13 @@ main{position:relative;z-index:1}
 .stop1{stop-color:rgb(var(--c1))}.stop2{stop-color:rgb(var(--c2))}
 @media (max-width:640px){.live-num{font-size:clamp(56px,16vw,80px)}}
 
-/* language select styled as a header pill */
-.lang-sel{appearance:none;-webkit-appearance:none;color:var(--ink);font:inherit;font-size:13px;font-weight:500;padding:0 30px 0 14px;cursor:pointer;
-  background:rgb(var(--bg-rgb) / .35) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='1.5'><path d='M4 6l4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 10px center/14px}
-.lang-sel option{color:#0c0e14}
+/* language switch: segmented pill, readable in dark and light */
+.lang-seg{display:inline-flex;align-items:center;height:40px;padding:3px;gap:2px;border:1px solid var(--rule);border-radius:999px;background:rgb(var(--bg-rgb) / .35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.lang-seg a{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:32px;padding:0 10px;border-radius:999px;color:var(--ink-2);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:.03em;transition:color .2s,background-color .2s}
+.lang-seg a:hover{color:var(--ink);background:var(--fill)}
+.lang-seg a[aria-current]{color:var(--bg);background:var(--ink);font-weight:600}
+.lang-seg a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:380px){.lang-seg a{min-width:32px;padding:0 8px}}
 h1.eyebrow{font-family:inherit}
 .pulse.off{background:var(--ink-3)}.pulse.off::after{display:none}
 .res-meta{margin:0}
