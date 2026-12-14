@@ -621,13 +621,37 @@ function finish() {
   setTimeout(() => stDone.focus({ preventScroll: true }), 120);
 }
 
+/* ---------- share: result card image (1080x1080 PNG) ---------- */
+function resultCard() {
+  const L = { az: ['YÜKLƏMƏ', 'GÖNDƏRMƏ', 'PING', 'Sən də yoxla'], ru: ['ЗАГРУЗКА', 'ОТДАЧА', 'ПИНГ', 'Проверь и ты'], en: ['DOWNLOAD', 'UPLOAD', 'PING', 'Test yours'] }[window.NS_I18N?.lang] || ['DOWNLOAD', 'UPLOAD', 'PING', 'Test yours'];
+  const c = document.createElement('canvas'); c.width = c.height = 1080;
+  const x = c.getContext('2d'), F = '"Inter Tight", system-ui, sans-serif';
+  x.fillStyle = '#06070b'; x.fillRect(0, 0, 1080, 1080);
+  const g = x.createLinearGradient(0, 1080, 1080, 0); g.addColorStop(0, 'rgb(124,140,255)'); g.addColorStop(1, 'rgb(94,214,255)');
+  x.lineCap = 'round'; x.lineWidth = 34; x.strokeStyle = 'rgba(238,240,245,.08)';
+  x.beginPath(); x.arc(540, 520, 300, Math.PI * .75, Math.PI * 2.25); x.stroke();
+  x.strokeStyle = g; x.beginPath(); x.arc(540, 520, 300, Math.PI * .75, Math.PI * (.75 + 1.5 * Math.min(1, R.down / 500))); x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#eef0f5';
+  x.font = `300 150px ${F}`; x.fillText(fmt1(R.down), 540, 540);
+  x.fillStyle = 'rgba(238,240,245,.6)'; x.font = `500 34px ${F}`; x.fillText('Mbps · ' + L[0], 540, 600);
+  [[L[1], fmt1(R.up) + ' Mbps', 340], [L[2], fmt0(R.ping) + ' ms', 740]].forEach(([k, v, cx]) => {
+    x.fillStyle = 'rgba(238,240,245,.6)'; x.font = `500 28px ${F}`; x.fillText(k, cx, 880);
+    x.fillStyle = '#eef0f5'; x.font = `500 56px ${F}`; x.fillText(v, cx, 948);
+  });
+  x.fillStyle = '#eef0f5'; x.font = `600 44px ${F}`; x.textAlign = 'left'; x.fillText('NetSpeed', 70, 110);
+  x.textAlign = 'right'; x.fillStyle = 'rgba(238,240,245,.6)'; x.font = `500 30px ${F}`; x.fillText(L[3] + ' · netspeedapp.com', 1010, 108);
+  return new Promise(res => c.toBlob(b => res(b ? new File([b], 'netspeed-result.png', { type: 'image/png' }) : null), 'image/png'));
+}
+
 /* ---------- share ---------- */
 $('#shareBtn').addEventListener('click', async () => {
   const url = location.origin + location.pathname;
   const text = t('share_txt', { d: fmt1(R.down), u: fmt1(R.up), p: fmt0(R.ping) });
   let method = 'native';
   try {
-    if (navigator.share) await navigator.share({ title: document.title, text, url });
+    const file = navigator.share && navigator.canShare ? await resultCard() : null;
+    if (file && navigator.canShare({ files: [file] })) { method = 'native_image'; await navigator.share({ files: [file], title: document.title, text: text + ' ' + url }); }
+    else if (navigator.share) await navigator.share({ title: document.title, text, url });
     else {
       method = 'copy';
       await navigator.clipboard.writeText(text + ' ' + url);
