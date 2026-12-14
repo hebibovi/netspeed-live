@@ -233,7 +233,7 @@
   // Each language has its own URL so search engines can index it: / (az), /ru/, /en/.
   // The page's <html lang> decides the language; the saved choice only redirects the root page.
   const PATHS = { az: '/', ru: '/ru/', en: '/en/' };
-  const lang = D[document.documentElement.lang] ? document.documentElement.lang : 'az';
+  let lang = D[document.documentElement.lang] ? document.documentElement.lang : 'az';
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch {}
   // New visitors on the root page get English; a saved choice (including AZ) wins. Crawlers are not redirected.
@@ -254,15 +254,29 @@
     listeners.forEach(fn => fn(lang));
   }
 
-  document.querySelectorAll('#languageSwitch a[data-lang]').forEach(a => {
+  // Switching language translates the page in place (results stay) and updates the URL.
+  const PAGES = { privacy: { az: '/privacy.html', ru: '/ru/privacy.html', en: '/en/privacy.html' }, guide: { az: '/provayder-secimi.html', ru: '/ru/vybor-provaydera.html', en: '/en/choosing-isp.html' } };
+  const links = [...document.querySelectorAll('#languageSwitch a[data-lang]')];
+  function setLang(next, push) {
+    if (!D[next]) return;
+    lang = next;
+    links.forEach(a => { if (a.dataset.lang === lang) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    Object.entries(PAGES).forEach(([k, m]) => document.querySelectorAll(`a[data-t="${k}"]`).forEach(a => { a.href = m[lang]; }));
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', 'https://netspeedapp.com' + PATHS[lang]);
+    if (push) history.pushState({ lang }, '', PATHS[lang] + location.search + location.hash);
+    apply();
+  }
+  links.forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
     const next = a.dataset.lang;
-    if (next === lang) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    a.addEventListener('click', e => {
-      try { localStorage.setItem(KEY, next); } catch {}
-      if (next === lang) { e.preventDefault(); return; }
-      if (location.search) { e.preventDefault(); location.href = PATHS[next] + location.search; }
-    });
+    try { localStorage.setItem(KEY, next); } catch {}
+    if (next !== lang) setLang(next, true);
+  }));
+  window.addEventListener('popstate', () => {
+    const p = location.pathname, next = p.startsWith('/ru/') ? 'ru' : p.startsWith('/en/') ? 'en' : 'az';
+    if (next !== lang) setLang(next, false);
   });
+  links.forEach(a => { if (a.dataset.lang === lang) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 
   window.NS_I18N = { t, get lang() { return lang; }, onChange: fn => listeners.push(fn), apply };
   apply();

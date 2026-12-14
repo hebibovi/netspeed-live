@@ -231,8 +231,8 @@ function setHeroState(s) {
 
 /* ---------- language, formatting ---------- */
 const { t } = window.NS_I18N;
-const LOC = { az: 'az-AZ', ru: 'ru-RU', en: 'en-GB' }[window.NS_I18N.lang] || 'az-AZ';
-const AZ = window.NS_I18N.lang === 'az';
+let LOC = { az: 'az-AZ', ru: 'ru-RU', en: 'en-GB' }[window.NS_I18N.lang] || 'az-AZ';
+let AZ = window.NS_I18N.lang === 'az';
 // Browsers ship patchy Azerbaijani locale data (dates like "M12 11", dot decimals), so az is formatted by hand.
 const fmt1 = v => { const s = (Math.round(v * 10) / 10).toFixed(1); return AZ || LOC === 'ru-RU' ? s.replace('.', ',') : s; };
 const AZ_MON = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek'];
@@ -761,3 +761,18 @@ onScroll();
 observeReveals();
 startLoop();
 })();
+
+/* ---------- language switched in place: re-render what was built with t() ---------- */
+window.NS_I18N.onChange(l => {
+  LOC = { az: 'az-AZ', ru: 'ru-RU', en: 'en-GB' }[l] || 'az-AZ';
+  AZ = l === 'az';
+  if (phase !== 'done') return;
+  $('#resDownV').textContent = vDown(R.down) + (Math.abs(R.diff) >= 10 ? t(R.diff > 0 ? 'faster' : 'slower', { p: Math.abs(R.diff) }) : '');
+  $('#resUpV').textContent = vUp(R.up);
+  $('#resPingV').textContent = vPing(R.ping);
+  $('#resJitV').textContent = vJit(R.jitter);
+  $('#resTime').textContent = dayMon(R.at) + ', ' + hhmm(R.at);
+  $('#resDown').textContent = fmt1(R.down); $('#resUp').textContent = fmt1(R.up);
+  $('#resPing').textContent = fmt0(R.ping); $('#resJit').textContent = fmt1(R.jitter);
+  renderCaps(); renderGames(); renderChips(); renderCalc(); renderHist();
+});
