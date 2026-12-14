@@ -760,8 +760,6 @@ setField('idle', 0, true);
 onScroll();
 observeReveals();
 startLoop();
-})();
-
 /* ---------- language switched in place: re-render what was built with t() ---------- */
 window.NS_I18N.onChange(l => {
   LOC = { az: 'az-AZ', ru: 'ru-RU', en: 'en-GB' }[l] || 'az-AZ';
@@ -776,3 +774,5 @@ window.NS_I18N.onChange(l => {
   $('#resPing').textContent = fmt0(R.ping); $('#resJit').textContent = fmt1(R.jitter);
   renderCaps(); renderGames(); renderChips(); renderCalc(); renderHist();
 });
+})();
+
