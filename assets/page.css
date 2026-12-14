@@ -52,3 +52,6 @@ a:hover{text-decoration-color:currentColor}
 .nf .alt{color:var(--ink-3);font-size:14px;margin-top:6px}
 .btn{display:inline-flex;align-items:center;gap:12px;height:52px;margin-top:36px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none;transition:transform .4s var(--ease)}
 .btn:hover{transform:translateY(-1px)}
+
+.doc ul{margin:0 0 16px;padding-left:20px;color:var(--ink-2)}.doc li{margin:8px 0}.doc li b,.doc p b{color:var(--ink);font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:14px 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}.cta:hover{opacity:.9}

@@ -74,7 +74,7 @@
       u_s: 'san', u_m: 'dəq', u_h: 'saat',
       hist_l: 'Son {n} ölçmənin yükləmə sürəti, Mbps.', now: 'İndi', avg: 'Orta {v}',
       hist_same: 'Bu ölçmə son ölçmələrin [ortası ilə eynidir].', hist_up: 'Bu ölçmə son ölçmələrin ortasından [{p}% yüksəkdir].', hist_down: 'Bu ölçmə son ölçmələrin ortasından [{p}% aşağıdır].',
-      ad_label: 'Reklam', privacy: 'Məxfilik siyasəti',
+      guide: 'Provayder seçimi', ad_label: 'Reklam', privacy: 'Məxfilik siyasəti',
       foot: 'Ölçmə Cloudflare şəbəkəsi üzərindən aparılır. Nəticə cihazdan, Wi-Fi siqnalından və provayderdən asılıdır. IP məlumatı ipwho.is və ipinfo.io xidmətlərindən alınır.'
     },
     ru: {
@@ -149,7 +149,7 @@
       u_s: 'с', u_m: 'мин', u_h: 'ч',
       hist_l: 'Скорость загрузки последних {n} замеров, Mbps.', now: 'Сейчас', avg: 'Сред. {v}',
       hist_same: 'Этот замер [совпадает со средним] за последние замеры.', hist_up: 'Этот замер [на {p}% выше] среднего за последние замеры.', hist_down: 'Этот замер [на {p}% ниже] среднего за последние замеры.',
-      ad_label: 'Реклама', privacy: 'Политика конфиденциальности',
+      guide: 'Выбор провайдера', ad_label: 'Реклама', privacy: 'Политика конфиденциальности',
       foot: 'Измерение выполняется через сеть Cloudflare. Результат зависит от устройства, сигнала Wi-Fi и провайдера. Данные об IP предоставляют ipwho.is и ipinfo.io.'
     },
     en: {
@@ -224,7 +224,7 @@
       u_s: 's', u_m: 'min', u_h: 'h',
       hist_l: 'Download speed of your last {n} tests, Mbps.', now: 'Now', avg: 'Avg {v}',
       hist_same: 'This test is [the same as your average].', hist_up: 'This test is [{p}% above your average].', hist_down: 'This test is [{p}% below your average].',
-      ad_label: 'Advertisement', privacy: 'Privacy policy',
+      guide: 'Choosing a provider', ad_label: 'Advertisement', privacy: 'Privacy policy',
       foot: 'Measured over the Cloudflare network. Results depend on your device, Wi-Fi signal and provider. IP details come from ipwho.is and ipinfo.io.'
     }
   };
