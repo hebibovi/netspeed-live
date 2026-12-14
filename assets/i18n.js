@@ -236,8 +236,11 @@
   const lang = D[document.documentElement.lang] ? document.documentElement.lang : 'az';
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch {}
-  if (lang === 'az' && saved && saved !== 'az' && PATHS[saved] && location.pathname === '/') {
-    location.replace(PATHS[saved] + location.search + location.hash);
+  // New visitors on the root page get English; a saved choice (including AZ) wins. Crawlers are not redirected.
+  const bot = /bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent);
+  const want = PATHS[saved] ? saved : (bot ? 'az' : 'en');
+  if (lang === 'az' && want !== 'az' && location.pathname === '/') {
+    location.replace(PATHS[want] + location.search + location.hash);
   }
 
   const t = (key, vars = {}) => String(D[lang][key] ?? D.az[key] ?? key).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
